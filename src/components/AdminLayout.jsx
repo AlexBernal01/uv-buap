@@ -26,7 +26,7 @@ export default function AdminLayout() {
       path: '/admin/devzone', 
       icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
     },
-    // Agregamos el botón de "Sitio Público" al menú
+    
     { 
       name: 'Sitio Público', 
       path: '/', 
@@ -41,7 +41,7 @@ export default function AdminLayout() {
         
         {/* Logo y Título */}
         <div className="p-6 border-b border-white/10 flex items-center gap-4 bg-black/10">
-          <div className="bg-white p-1.5 rounded-lg shadow-sm">
+          <div className="p-1.5 rounded-lg shadow-sm">
             <img src="/LU.png" alt="UVIE" className="h-8 w-auto object-contain" />
           </div>
           <div>
