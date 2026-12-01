@@ -11,9 +11,9 @@ export default function Footer() {
             alt="Logo UVIE"
             className="h-16 w-auto"
           />
-          <p className="text-sm text-white/70 mb-4">
+          <div className="text-sm text-white/70 mb-4">
             Unidad de Vinculación en Inteligencia Estratégica
-          </p>
+          </div>
           <div className="text-sm text-white/70">
             Facultad de Administración
             </div>
