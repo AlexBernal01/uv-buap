@@ -15,7 +15,7 @@ export default function Footer() {
             Unidad de Vinculación en Inteligencia Estratégica
           </p>
           <div className="text-sm text-white/70">
-            Facultad de Administración<br />
+            Facultad de Administración
             <span className="text-sm text-white font-bold">Benemérita Universidad Autónoma de Puebla</span>
           </div>
         </div>
