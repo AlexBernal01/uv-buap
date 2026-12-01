@@ -11,6 +11,9 @@ export default function Header() {
             <div className="text-xs text-white/70">
               Unidad de Vinculación en Inteligencia Estratégica
             </div>
+            <div className="text-xs text-white/70">
+              Facultad de Administracion | BUAP
+            </div>
           </div>
         </Link>
 
