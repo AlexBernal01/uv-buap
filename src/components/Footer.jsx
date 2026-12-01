@@ -16,6 +16,8 @@ export default function Footer() {
           </p>
           <div className="text-sm text-white/70">
             Facultad de Administración
+            </div>
+            <div>
             <span className="text-sm text-white font-bold">Benemérita Universidad Autónoma de Puebla</span>
           </div>
         </div>
