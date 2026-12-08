@@ -105,16 +105,13 @@ export default function AdminCursos() {
           {cursos.map((curso) => (
             <div key={curso.id} className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col group">
               
-              {/* Imagen de portada */}
+              {/* Imagen de portada SIN la etiqueta de carrera */}
               <div className="relative h-40 w-full overflow-hidden bg-gray-100">
                 {curso.imagen_url ? (
                   <img src={curso.imagen_url} alt={curso.titulo} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-gray-400 font-medium">Sin imagen</div>
                 )}
-                <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-buap-azul-oscuro text-xs font-bold px-3 py-1 rounded-full shadow-sm capitalize">
-                  {curso.carrera}
-                </span>
               </div>
 
               {/* Contenido */}
@@ -205,7 +202,7 @@ export default function AdminCursos() {
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Carrera</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">Carrera (Interno)</label>
                   <select 
                     value={formData.carrera} 
                     onChange={(e) => setFormData({...formData, carrera: e.target.value})} 
@@ -229,7 +226,7 @@ export default function AdminCursos() {
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Enlace del Curso (Saberes.mx)</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">Enlace del Curso</label>
                   <input 
                     type="url" 
                     value={formData.link_curso || ''} 

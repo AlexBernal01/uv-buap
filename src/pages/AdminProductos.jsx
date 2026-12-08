@@ -6,13 +6,18 @@ export default function AdminProductos() {
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editando, setEditando] = useState(null);
   
+  // Estado del formulario
   const [formData, setFormData] = useState({ 
     nombre: '', 
     descripcion: '', 
     categoria: '',
-    etiqueta: '',
+    etiquetas: [], // Ahora es un arreglo
+    imagen_url: '', // Volvemos a agregar la imagen
     cursos_incluidos: [] 
   });
+
+  // Estado temporal para el input de etiquetas
+  const [inputEtiqueta, setInputEtiqueta] = useState('');
   
   const [cargando, setCargando] = useState(false);
 
@@ -62,6 +67,7 @@ export default function AdminProductos() {
   const abrirModal = (producto = null) => {
     if (producto) {
       setEditando(producto.id);
+      
       let cursosParseados = [];
       try {
         cursosParseados = typeof producto.cursos_incluidos === 'string' 
@@ -69,11 +75,22 @@ export default function AdminProductos() {
           : (producto.cursos_incluidos || []);
       } catch (e) { cursosParseados = []; }
 
+      // Parsear etiquetas (si vienen como string separado por comas o JSON)
+      let etiquetasParseadas = [];
+      try {
+        if (producto.etiquetas) {
+          etiquetasParseadas = typeof producto.etiquetas === 'string' 
+            ? producto.etiquetas.split(',').map(e => e.trim()).filter(Boolean)
+            : producto.etiquetas;
+        }
+      } catch (e) { etiquetasParseadas = []; }
+
       setFormData({
         nombre: producto.nombre || '',
         descripcion: producto.descripcion || '',
         categoria: producto.categoria || '',
-        etiqueta: producto.etiqueta || '',
+        etiquetas: etiquetasParseadas,
+        imagen_url: producto.imagen_url || '',
         cursos_incluidos: cursosParseados
       });
     } else {
@@ -82,10 +99,12 @@ export default function AdminProductos() {
         nombre: '', 
         descripcion: '', 
         categoria: '',
-        etiqueta: '',
+        etiquetas: [],
+        imagen_url: '',
         cursos_incluidos: []
       });
     }
+    setInputEtiqueta('');
     setModalAbierto(true);
   };
 
@@ -104,11 +123,40 @@ export default function AdminProductos() {
     }
   };
 
+  // Manejo de las Etiquetas
+  const agregarEtiqueta = (e) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const nueva = inputEtiqueta.trim();
+      if (nueva && !formData.etiquetas.includes(nueva)) {
+        setFormData({ ...formData, etiquetas: [...formData.etiquetas, nueva] });
+      }
+      setInputEtiqueta('');
+    }
+  };
+
+  const eliminarEtiqueta = (etiquetaAEliminar) => {
+    setFormData({
+      ...formData,
+      etiquetas: formData.etiquetas.filter(et => et !== etiquetaAEliminar)
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setCargando(true);
     const url = editando ? `${API_URL}/productos/${editando}` : `${API_URL}/productos`;
     const method = editando ? 'PUT' : 'POST';
+
+    // Convertimos el arreglo de etiquetas a string separado por comas para la BD
+    const payload = {
+      nombre: formData.nombre,
+      descripcion: formData.descripcion,
+      categoria: formData.categoria,
+      etiqueta: formData.etiquetas.join(', '), // Guardamos "nuevo, recomendado"
+      imagen_url: formData.imagen_url,
+      cursos_incluidos: formData.cursos_incluidos
+    };
 
     try {
       const res = await fetch(url, {
@@ -117,7 +165,7 @@ export default function AdminProductos() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       if (res.ok) {
@@ -152,7 +200,7 @@ export default function AdminProductos() {
             <tr className="bg-gray-50 text-gray-600 text-sm border-b border-gray-200">
               <th className="p-4 font-bold">Nombre del Producto</th>
               <th className="p-4 font-bold">Categoría</th>
-              <th className="p-4 font-bold">Cursos Incluidos</th>
+              <th className="p-4 font-bold">Cursos</th>
               <th className="p-4 font-bold text-right">Acciones</th>
             </tr>
           </thead>
@@ -172,7 +220,7 @@ export default function AdminProductos() {
                   <td className="p-4 text-gray-600">{producto.categoria || 'General'}</td>
                   <td className="p-4 text-gray-600">
                     <span className="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">
-                      {numCursos} cursos
+                      {numCursos}
                     </span>
                   </td>
                   <td className="p-4 text-right space-x-3">
@@ -235,15 +283,44 @@ export default function AdminProductos() {
                   />
                 </div>
 
+                {/* ETIQUETAS TIPO REDES SOCIALES */}
                 <div>
-                  <label className="block text-sm font-bold mb-1">Etiqueta (Opcional)</label>
+                  <label className="block text-sm font-bold mb-1">Etiquetas (Presiona Enter para agregar)</label>
+                  <div className="w-full p-2 border rounded-lg bg-white flex flex-wrap gap-2 min-h-[50px] focus-within:border-buap-azul-claro">
+                    {formData.etiquetas.map((et, i) => (
+                      <span key={i} className="flex items-center gap-1 bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm">
+                        {et}
+                        <button type="button" onClick={() => eliminarEtiqueta(et)} className="text-gray-500 hover:text-red-500 font-bold">
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                    <input 
+                      type="text" 
+                      value={inputEtiqueta}
+                      onChange={(e) => setInputEtiqueta(e.target.value)}
+                      onKeyDown={agregarEtiqueta}
+                      className="flex-1 outline-none bg-transparent min-w-[120px] text-sm"
+                      placeholder={formData.etiquetas.length === 0 ? "Ej. Nuevo, Recomendado..." : ""}
+                    />
+                  </div>
+                </div>
+
+                {/* IMAGEN */}
+                <div className="col-span-2">
+                  <label className="block text-sm font-bold mb-1">URL de la Imagen</label>
                   <input 
-                    type="text" 
-                    value={formData.etiqueta} 
-                    onChange={(e) => setFormData({...formData, etiqueta: e.target.value})} 
+                    type="url" 
+                    value={formData.imagen_url} 
+                    onChange={(e) => setFormData({...formData, imagen_url: e.target.value})} 
                     className="w-full p-3 border rounded-lg focus:outline-none focus:border-buap-azul-claro" 
-                    placeholder="Ej. Nuevo, Recomendado"
+                    placeholder="https://..."
                   />
+                  {formData.imagen_url && (
+                    <div className="mt-2 h-32 w-full md:w-1/2 bg-gray-100 rounded-lg overflow-hidden border">
+                      <img src={formData.imagen_url} alt="Previsualización" className="w-full h-full object-cover" />
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -251,8 +328,6 @@ export default function AdminProductos() {
                 <label className="block text-lg font-bold text-buap-azul-oscuro mb-1">
                   Cursos que integran este Producto
                 </label>
-                <p className="text-sm text-gray-500 mb-3">Selecciona qué cursos verá el usuario al entrar aquí.</p>
-                
                 <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 max-h-60 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-2">
                   {cursosDisponibles.map((curso) => (
                     <label key={curso.id} className="flex items-start gap-2 p-2 hover:bg-white rounded transition cursor-pointer">
@@ -264,13 +339,9 @@ export default function AdminProductos() {
                       />
                       <div>
                         <span className="text-sm font-medium text-gray-800 block leading-tight">{curso.titulo}</span>
-                        <span className="text-xs text-gray-500">{curso.carrera}</span>
                       </div>
                     </label>
                   ))}
-                  {cursosDisponibles.length === 0 && (
-                    <p className="text-sm text-gray-500 col-span-2 py-4 text-center">No hay cursos registrados en el sistema.</p>
-                  )}
                 </div>
               </div>
 

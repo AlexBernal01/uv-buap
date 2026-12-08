@@ -21,7 +21,6 @@ export default function Productos() {
         setLoading(false);
       }
     };
-
     fetchProductos();
   }, [API_URL]);
 
@@ -50,28 +49,52 @@ export default function Productos() {
               numCursos = cursos?.length || 0;
             } catch (e) {}
 
+            // Separamos las etiquetas
+            const listaEtiquetas = producto.etiqueta ? producto.etiqueta.split(',').map(e => e.trim()) : [];
+
             return (
               <div key={producto.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col border-t-4 border-t-buap-azul-oscuro">
-                <div className="p-6 flex flex-col flex-1">
-                  <div className="flex justify-between items-start mb-4">
+                
+                {/* Imagen de portada (si existe) */}
+                {producto.imagen_url ? (
+                  <div className="relative h-48 w-full bg-gray-200">
+                    <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-cover" />
                     {producto.categoria && (
+                      <div className="absolute top-4 left-4">
+                        <span className="text-xs font-bold uppercase tracking-wider bg-buap-azul-oscuro text-white px-3 py-1 rounded-sm shadow-sm">
+                          {producto.categoria}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="pt-6 px-6 pb-0 flex justify-between items-start">
+                     {producto.categoria && (
                       <span className="text-xs font-bold uppercase tracking-wider text-buap-azul-claro">
                         {producto.categoria}
                       </span>
                     )}
-                    {producto.etiqueta && (
-                      <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-sm font-bold">
-                        {producto.etiqueta}
-                      </span>
-                    )}
                   </div>
+                )}
 
+                <div className="p-6 flex flex-col flex-1">
                   <h3 className="font-bold text-2xl text-buap-azul-oscuro mb-2 line-clamp-2 leading-tight">
                     {producto.nombre}
                   </h3>
                   
+                  {/* Etiquetas (Chips) */}
+                  {listaEtiquetas.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {listaEtiquetas.map((et, i) => (
+                        <span key={i} className="text-[10px] uppercase font-bold bg-gray-200 text-gray-600 px-2 py-1 rounded-full">
+                          {et}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   <p className="text-sm text-buap-azul-claro font-semibold mb-4">
-                     Incluye {numCursos} {numCursos === 1 ? 'curso' : 'cursos'}
+                    📚 Incluye {numCursos} {numCursos === 1 ? 'curso' : 'cursos'}
                   </p>
 
                   <p className="text-gray-600 text-sm mb-8 line-clamp-4 flex-1">
@@ -88,12 +111,6 @@ export default function Productos() {
               </div>
             );
           })}
-          
-          {productos.length === 0 && (
-            <div className="col-span-3 text-center py-12 text-gray-500">
-              Aún no hay productos disponibles.
-            </div>
-          )}
         </div>
       </div>
     </section>

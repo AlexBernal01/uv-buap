@@ -52,16 +52,24 @@ export default function ProductoDetalle() {
   if (error) return <p className="p-8 text-center text-red-500">Error: {error}</p>;
   if (!producto) return <p className="p-8 text-center text-red-500">Producto no encontrado.</p>;
 
+  const listaEtiquetas = producto.etiqueta ? producto.etiqueta.split(',').map(e => e.trim()) : [];
+
   return (
     <section className="py-16 bg-gray-50 min-h-screen">
       <div className="max-w-4xl mx-auto px-4">
-        <Link to="/productos" className="text-sm text-buap-azul-claro hover:underline font-semibold">
+        <Link to="/productos" className="text-sm text-buap-azul-claro hover:underline font-semibold mb-6 inline-block">
           ← Volver a los Productos
         </Link>
 
-        {/* Cabecera del Producto */}
-        <div className="bg-white rounded-xl shadow-sm p-8 mt-4 mb-10 border-t-4 border-buap-azul-oscuro relative overflow-hidden">
-          <div className="relative z-10">
+        {/* Banner con Imagen */}
+        <div className="bg-white rounded-xl shadow-sm mb-10 border-t-4 border-buap-azul-oscuro overflow-hidden">
+          {producto.imagen_url && (
+             <div className="w-full h-64 md:h-80 bg-gray-200">
+               <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-cover" />
+             </div>
+          )}
+          
+          <div className="p-8 relative">
             {producto.categoria && (
               <span className="text-xs font-bold uppercase tracking-wider text-buap-azul-claro mb-2 block">
                 {producto.categoria}
@@ -70,11 +78,17 @@ export default function ProductoDetalle() {
             <h1 className="font-display text-4xl font-bold text-buap-azul-oscuro mb-4">
               {producto.nombre}
             </h1>
-            {producto.etiqueta && (
-              <span className="inline-block text-xs bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full font-semibold mb-4">
-                {producto.etiqueta}
-              </span>
+            
+            {listaEtiquetas.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-4">
+                {listaEtiquetas.map((et, i) => (
+                  <span key={i} className="text-xs bg-gray-200 text-gray-700 font-bold px-3 py-1 rounded-full uppercase">
+                    {et}
+                  </span>
+                ))}
+              </div>
             )}
+
             <p className="text-gray-700 text-lg whitespace-pre-wrap">
               {producto.descripcion}
             </p>
