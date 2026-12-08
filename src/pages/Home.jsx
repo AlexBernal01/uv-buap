@@ -240,15 +240,15 @@ export default function Home() {
               <div className="w-full md:w-2/5 flex flex-col gap-4 items-center md:items-end justify-center">
                 <Link 
                   to="/banco-prompters" 
-                  className="w-full sm:w-64 bg-white text-buap-azul-oscuro px-8 py-3 rounded-full font-bold hover:bg-gray-100 hover:scale-105 transition-all shadow-lg text-center"
+                  className="w-full sm:w-64 bg-transparent border-2 border-white text-white px-8 py-3 rounded-full font-bold hover:bg-white hover:text-buap-azul-oscuro hover:scale-105 transition-all shadow-lg text-center"
                 >
-                  Para Profesores →
+                  Para Profesores
                 </Link>
                 <Link 
                   to="/banco-asistentes" 
                   className="w-full sm:w-64 bg-transparent border-2 border-white text-white px-8 py-3 rounded-full font-bold hover:bg-white hover:text-buap-azul-oscuro hover:scale-105 transition-all shadow-lg text-center"
                 >
-                  Para Asistentes →
+                  Para Asistencia Secretarial
                 </Link>
               </div>
 

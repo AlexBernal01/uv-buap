@@ -201,7 +201,7 @@ export default function BancoAsistentes() {
     <section className="py-16">
       <div className="max-w-4xl mx-auto px-4">
         <h1 className="font-display text-3xl font-bold text-buap-azul-oscuro mb-2">
-          Banco de Prompts para Asistentes y Secretaría
+          Banco de Prompts para Asistente Secretarial
         </h1>
         <p className="text-sm text-gray-500 mb-6">
           Herramientas para gestión de archivos, búsqueda de normativas y redacción de correspondencia oficial.

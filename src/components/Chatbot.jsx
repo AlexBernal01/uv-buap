@@ -4,7 +4,7 @@ import { UVIE_BASE64 } from '../data/uvie-base64';
 
 const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY });
 
-// Contextos integrados para evitar el error de importación
+
 const CONTEXTOS_CARRERAS = {
   general: 'Eres un asistente experto de la Facultad de Administración de la BUAP. Ayudas a profesores, alumnos y visitantes a resolver dudas sobre la UVIE, sus cursos, productos y servicios.',
   administracion: 'Eres un asistente especializado en la carrera de Administración de Empresas de la BUAP. Ayudas a docentes y alumnos con temas de gestión, estrategia, liderazgo y emprendimiento.',
@@ -122,7 +122,7 @@ export default function Chatbot() {
     try {
       let carrera = contexto.carrera || detectarCarrera(mensajeUsuario);
 
-      // Usamos los contextos integrados en lugar de promptsCarreras
+    
       let systemPrompt = CONTEXTOS_CARRERAS.general;
       if (carrera && CONTEXTOS_CARRERAS[carrera]) {
         systemPrompt = CONTEXTOS_CARRERAS[carrera];
@@ -133,7 +133,7 @@ export default function Chatbot() {
       if (carrera) contextoExtra += `Pertenece a la carrera de ${carrera}. `;
 
       const interaction = await ai.models.generateContent({
-        model: 'gemini-3.6-flash', // Modelo actualizado
+        model: 'gemini-flash-latest', 
         contents: [
           {
             role: 'user',

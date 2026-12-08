@@ -35,7 +35,7 @@ export default function Footer() {
         
         <div>
           <h4 className="font-display font-bold mb-3">Equipo</h4>
-          <ul className="space-y-2 text-sm text-white/70">
+          <ul className="text-sm text-white/70">
             <li>M.C. María del Carmen Santiago Díaz</li>
             <li>M.C. Ana Claudia Zenteno Vázquez</li>
             <li><Link to="/sobre-nosotros" className="hover:text-buap-azul-claro transition">Sobre Nosotros</Link></li>

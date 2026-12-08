@@ -114,16 +114,22 @@ function EditorBloques({ bloquesIniciales, onChange }) {
 export default function BancoPrompters() {
   const [filtro, setFiltro] = useState('Todas');
   
+  // 1. FILTRAMOS LAS PLANTILLAS PARA EXCLUIR LAS DE ASISTENTES
+  const plantillasProfesores = useMemo(() => {
+    return plantillasBase.filter(p => p.area !== 'asistentes');
+  }, []);
 
+  // 2. INICIALIZAMOS EL ESTADO SOLO CON LAS PLANTILLAS FILTRADAS
   const [textosFinales, setTextosFinales] = useState(() =>
-    Object.fromEntries(plantillasBase.map((p) => [p.id, p.texto]))
+    Object.fromEntries(plantillasProfesores.map((p) => [p.id, p.texto]))
   );
   const [copiado, setCopiado] = useState(null);
 
+  // 3. GENERAMOS LAS CATEGORÍAS BASÁNDONOS EN LAS PLANTILLAS FILTRADAS
   const categorias = useMemo(() => {
-    const cats = [...new Set(plantillasBase.map((p) => p.categoria))];
+    const cats = [...new Set(plantillasProfesores.map((p) => p.categoria))];
     return ['Todas', ...cats.sort((a, b) => a.localeCompare(b))];
-  }, []);
+  }, [plantillasProfesores]);
 
   const actualizarTexto = (id, textoPlano) => {
     setTextosFinales((prev) => ({ ...prev, [id]: textoPlano }));
@@ -146,7 +152,11 @@ export default function BancoPrompters() {
     } catch { alert('No se pudo copiar.'); }
   };
 
-  const plantillasFiltradas = filtro === 'Todas' ? plantillasBase : plantillasBase.filter((p) => p.categoria === filtro);
+  // 4. FILTRAMOS SOBRE LAS PLANTILLAS DE PROFESORES, NO SOBRE plantillasBase
+  const plantillasFiltradas = filtro === 'Todas' 
+    ? plantillasProfesores 
+    : plantillasProfesores.filter((p) => p.categoria === filtro);
+    
   const iasConPrompt = proveedoresIA.filter(ia => ia.enviaPrompt);
   const iasSinPrompt = proveedoresIA.filter(ia => !ia.enviaPrompt);
 
