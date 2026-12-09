@@ -113,7 +113,6 @@ export default function Home() {
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm font-medium">Sin imagen</div>
                           )}
-                          {/* ETIQUETA DE CARRERA ELIMINADA AQUÍ */}
                         </div>
                         <div className="p-4 flex flex-col flex-1 justify-between">
                           <div>
@@ -140,7 +139,7 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Productos Insignia (AHORA CON DISEÑO DE TARJETAS) */}
+              {/* Productos Insignia (FORMATO HORIZONTAL / LISTA) */}
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-2">
                   <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro">
@@ -151,26 +150,30 @@ export default function Home() {
                   </Link>
                 </div>
                 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {/* Lista vertical en lugar de grid de 3 columnas */}
+                <div className="flex flex-col gap-4">
                   {productos.slice(0, 3).map((producto) => {
-                    // Parsear etiquetas (Chips)
                     const etiquetas = producto.etiqueta ? producto.etiqueta.split(',').map(e => e.trim()) : [];
                     
                     return (
-                      <div key={producto.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition flex flex-col border-t-4 border-t-buap-azul-oscuro">
-                        {/* Imagen (si tiene) */}
+                      <div key={producto.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition flex flex-col sm:flex-row border-l-4 border-l-buap-azul-oscuro">
+                        
+                        {/* Imagen a la izquierda (si tiene) */}
                         {producto.imagen_url && (
-                          <div className="h-32 w-full bg-gray-100">
+                          <div className="w-full sm:w-48 h-32 sm:h-auto bg-gray-100 shrink-0">
                             <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-cover" />
                           </div>
                         )}
                         
-                        <div className="p-4 flex flex-col flex-1">
-                          <h3 className="font-bold text-buap-azul-oscuro text-sm line-clamp-2 leading-tight mb-2">
-                            {producto.nombre}
-                          </h3>
+                        {/* Contenido a la derecha */}
+                        <div className="p-5 flex flex-col flex-1">
+                          <div className="flex justify-between items-start mb-1">
+                            <h3 className="font-bold text-buap-azul-oscuro text-lg leading-tight">
+                              {producto.nombre}
+                            </h3>
+                          </div>
                           
-                          {/* Etiquetas de Producto */}
+                          {/* Etiquetas */}
                           {etiquetas.length > 0 && (
                             <div className="flex flex-wrap gap-1 mb-2">
                               {etiquetas.map((et, i) => (
@@ -181,13 +184,13 @@ export default function Home() {
                             </div>
                           )}
 
-                          <p className="text-xs text-gray-600 mb-4 line-clamp-2 flex-1">
+                          <p className="text-sm text-gray-600 mb-4 line-clamp-2 flex-1">
                             {producto.descripcion}
                           </p>
                           
                           <Link 
                             to={`/productos/${producto.id}`} 
-                            className="w-full text-center bg-gray-50 text-buap-azul-oscuro border border-gray-200 font-semibold py-2 px-3 rounded-lg hover:bg-buap-azul-oscuro hover:text-white transition-colors text-xs mt-auto"
+                            className="inline-block text-sm font-semibold text-buap-azul-claro hover:underline self-start"
                           >
                             Ver producto →
                           </Link>
@@ -243,19 +246,10 @@ export default function Home() {
 
           {/* BANNER BANCO DE PROMPTS */}
           <div className="relative mt-12 rounded-2xl overflow-hidden shadow-xl">
-            {/* Imagen de fondo importada desde assets */}
-            <img 
-              src={fondoBanner} 
-              alt="Fondo Banner" 
-              className="absolute inset-0 w-full h-full object-cover" 
-            />
-            
-            {/* Capa de degradado para que el texto se lea bien */}
+            <img src={fondoBanner} alt="Fondo Banner" className="absolute inset-0 w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-r from-buap-azul-oscuro/95 via-buap-azul-oscuro/80 to-buap-azul-claro/60"></div>
 
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between p-8 md:p-12 gap-8">
-              
-              {/* Columna Izquierda: Texto */}
               <div className="w-full md:w-3/5 text-center md:text-left">
                 <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">
                   Descubre el Banco de Prompts
@@ -265,7 +259,6 @@ export default function Home() {
                 </p>
               </div>
 
-              {/* Columna Derecha: Botones Apilados */}
               <div className="w-full md:w-2/5 flex flex-col gap-4 items-center md:items-end justify-center">
                 <Link 
                   to="/banco-prompters" 
@@ -280,7 +273,6 @@ export default function Home() {
                   Para Asistencia Secretarial
                 </Link>
               </div>
-
             </div>
           </div>
 

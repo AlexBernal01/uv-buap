@@ -49,13 +49,11 @@ export default function Productos() {
               numCursos = cursos?.length || 0;
             } catch (e) {}
 
-            // Separamos las etiquetas
             const listaEtiquetas = producto.etiqueta ? producto.etiqueta.split(',').map(e => e.trim()) : [];
 
             return (
               <div key={producto.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col border-t-4 border-t-buap-azul-oscuro">
                 
-                {/* Imagen de portada (si existe) */}
                 {producto.imagen_url ? (
                   <div className="relative h-48 w-full bg-gray-200">
                     <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-cover" />
@@ -82,11 +80,11 @@ export default function Productos() {
                     {producto.nombre}
                   </h3>
                   
-                  {/* Etiquetas (Chips) */}
+                  {/* Etiquetas con un poco más de margen */}
                   {listaEtiquetas.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-3">
+                    <div className="flex flex-wrap gap-2 mb-4">
                       {listaEtiquetas.map((et, i) => (
-                        <span key={i} className="text-[10px] uppercase font-bold bg-gray-200 text-gray-600 px-2 py-1 rounded-full">
+                        <span key={i} className="text-[10px] uppercase font-bold bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full">
                           {et}
                         </span>
                       ))}
