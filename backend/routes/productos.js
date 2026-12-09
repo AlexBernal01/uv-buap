@@ -11,7 +11,7 @@ const validarCampos = (req, res, next) => {
     next();
 };
 
-// OBTENER TODOS LOS PRODUCTOS
+
 router.get('/', async (req, res) => {
     try {
         const [rows] = await pool.query('SELECT * FROM productos');
@@ -21,7 +21,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-// OBTENER UN PRODUCTO POR ID
+
 router.get('/:id', async (req, res) => {
     try {
         const [rows] = await pool.query('SELECT * FROM productos WHERE id = ?', [req.params.id]);
@@ -32,55 +32,52 @@ router.get('/:id', async (req, res) => {
     }
 });
 
-// CREAR UN NUEVO PRODUCTO
+
 router.post('/', 
     verificarToken, 
     body('nombre').trim().notEmpty().withMessage('El nombre es obligatorio'),
     body('descripcion').trim(),
     body('categoria').trim(),
     body('etiqueta').trim(),
+    
+    body('imagen_url').trim().optional({ checkFalsy: true }).isURL().withMessage('URL de imagen inválida'),
     validarCampos,
     async (req, res) => {
         try {
-            const { nombre, descripcion, categoria, etiqueta, cursos_incluidos } = req.body;
+            const { nombre, descripcion, categoria, etiqueta, imagen_url, cursos_incluidos } = req.body;
             
-            // Convertimos el arreglo de IDs a string JSON
             const cursosString = JSON.stringify(cursos_incluidos || []);
 
-            // Hacemos el INSERT solo con las columnas que existen y estamos usando
             await pool.query(
-                'INSERT INTO productos (nombre, descripcion, categoria, etiqueta, cursos_incluidos) VALUES (?, ?, ?, ?, ?)',
-                [nombre, descripcion, categoria, etiqueta, cursosString]
+                'INSERT INTO productos (nombre, descripcion, categoria, etiqueta, imagen_url, cursos_incluidos) VALUES (?, ?, ?, ?, ?, ?)',
+                [nombre, descripcion, categoria, etiqueta, imagen_url, cursosString]
             );
             res.json({ mensaje: 'Producto creado exitosamente' });
         } catch (error) {
-            // ESTO ES CLAVE: Imprimir el error real en la consola del servidor
-            console.error("Error real de TiDB al crear producto:", error);
+            console.error("Error en BD al crear producto:", error);
             res.status(500).json({ error: error.message });
         }
     }
 );
 
-// ACTUALIZAR UN PRODUCTO
 router.put('/:id', verificarToken, async (req, res) => {
     try {
         const { id } = req.params;
-        const { nombre, descripcion, categoria, etiqueta, cursos_incluidos } = req.body;
+        const { nombre, descripcion, categoria, etiqueta, imagen_url, cursos_incluidos } = req.body;
         
         const cursosString = JSON.stringify(cursos_incluidos || []);
 
         await pool.query(
-            'UPDATE productos SET nombre=?, descripcion=?, categoria=?, etiqueta=?, cursos_incluidos=? WHERE id=?',
-            [nombre, descripcion, categoria, etiqueta, cursosString, id]
+            'UPDATE productos SET nombre=?, descripcion=?, categoria=?, etiqueta=?, imagen_url=?, cursos_incluidos=? WHERE id=?',
+            [nombre, descripcion, categoria, etiqueta, imagen_url, cursosString, id]
         );
         res.json({ mensaje: 'Producto actualizado' });
     } catch (error) {
-        console.error("Error real de TiDB al actualizar producto:", error);
+        console.error("Error en BD al actualizar producto:", error);
         res.status(500).json({ error: error.message });
     }
 });
 
-// ELIMINAR UN PRODUCTO
 router.delete('/:id', verificarToken, async (req, res) => {
     try {
         await pool.query('DELETE FROM productos WHERE id=?', [req.params.id]);
