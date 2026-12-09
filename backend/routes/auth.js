@@ -6,7 +6,6 @@ import { pool } from '../db.js';
 
 const router = express.Router();
 
-// Validaciones para el registro
 const validarRegistro = [
     body('email').isEmail().withMessage('Email inválido'),
     body('password').isLength({ min: 6 }).withMessage('La contraseña debe tener al menos 6 caracteres'),
@@ -14,7 +13,6 @@ const validarRegistro = [
 ];
 
 router.post('/register', validarRegistro, async (req, res) => {
-    // Revisar si hay errores de validación
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
         return res.status(400).json({ errors: errors.array() });
@@ -29,7 +27,6 @@ router.post('/register', validarRegistro, async (req, res) => {
         );
         res.status(201).json({ id: result.insertId, email, nombre });
     } catch (error) {
-        // Si el email ya existe (código de error de MySQL)
         if (error.code === 'ER_DUP_ENTRY') {
             return res.status(400).json({ error: 'Este correo ya está registrado' });
         }
@@ -37,7 +34,6 @@ router.post('/register', validarRegistro, async (req, res) => {
     }
 });
 
-// Validaciones para el login
 const validarLogin = [
     body('email').isEmail().withMessage('Email inválido'),
     body('password').notEmpty().withMessage('La contraseña es obligatoria')

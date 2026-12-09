@@ -109,7 +109,7 @@ export default function AdminLayout() {
           <div className="flex items-center gap-3">
             <span className="text-xs bg-green-100 text-green-700 font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
               <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-              Sistema en línea
+              Sistema conectado
             </span>
             <div className="w-8 h-8 bg-buap-azul-oscuro text-white rounded-full flex items-center justify-center font-bold text-sm shadow-md">
               A

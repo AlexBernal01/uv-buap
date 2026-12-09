@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import Hero from '../components/Hero';
 import { useSupabaseData } from '../hooks/useSupabaseData';
 
-// IMPORTAMOS LA IMAGEN LOCAL PARA EL FONDO DEL BANNER
 import fondoBanner from '../assets/login-architecture.webp';
 
 export default function Home() {

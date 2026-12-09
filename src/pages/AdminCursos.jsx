@@ -80,7 +80,6 @@ export default function AdminCursos() {
   return (
     <div className="p-8 lg:p-12 max-w-7xl mx-auto">
       
-      {/* Header de la página */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-bold text-buap-azul-oscuro">Gestión de Cursos</h1>
@@ -95,17 +94,16 @@ export default function AdminCursos() {
         </button>
       </div>
 
-      {/* Grid de Tarjetas */}
+
       {cursos.length === 0 ? (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-12 text-center text-gray-400">
-          No hay cursos registrados aún. ¡Crea el primero!
+          No hay cursos registrados aún.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {cursos.map((curso) => (
             <div key={curso.id} className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col group">
               
-              {/* Imagen de portada SIN la etiqueta de carrera */}
               <div className="relative h-40 w-full overflow-hidden bg-gray-100">
                 {curso.imagen_url ? (
                   <img src={curso.imagen_url} alt={curso.titulo} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -114,7 +112,6 @@ export default function AdminCursos() {
                 )}
               </div>
 
-              {/* Contenido */}
               <div className="p-5 flex flex-col flex-1">
                 <h3 className="font-bold text-lg text-gray-800 line-clamp-2 leading-tight mb-2">{curso.titulo}</h3>
                 <p className="text-sm text-gray-500 line-clamp-2 mb-4 flex-1">{curso.descripcion || 'Sin descripción'}</p>
@@ -123,8 +120,7 @@ export default function AdminCursos() {
                   <span className="text-xs font-semibold text-buap-azul-claro bg-buap-azul-claro/10 px-2 py-1 rounded">
                     ⏱ {curso.duracion || 'N/A'}
                   </span>
-                  
-                  {/* Botones de acción */}
+    
                   <div className="flex gap-2">
                     <button 
                       onClick={() => abrirModal(curso)} 
@@ -148,7 +144,7 @@ export default function AdminCursos() {
         </div>
       )}
 
-      {/* MODAL PARA CREAR/EDITAR */}
+
       {modalAbierto && (
         <div className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col animate-fadeIn">
@@ -208,9 +204,13 @@ export default function AdminCursos() {
                     onChange={(e) => setFormData({...formData, carrera: e.target.value})} 
                     className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all"
                   >
-                    <option value="administracion">Administración</option>
+                    <option value="todos">Todos</option>
+                    <option value="administracion de empresas">Administración de Empresas</option>
+                    <option value="administracion publica">Administración Pública y Gestión para el Desarrollo</option>
                     <option value="gastronomia">Gastronomía</option>
-                    <option value="comercio">Comercio</option>
+                    <option value="turismo">Turismo</option>
+                    <option value="comercio">Comercio Internacional</option>
+                    <option value="negocios internacionales">Negocios Internacionales</option>
                   </select>
                 </div>
                 
