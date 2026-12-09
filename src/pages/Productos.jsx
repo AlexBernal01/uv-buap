@@ -94,7 +94,7 @@ export default function Productos() {
                   )}
 
                   <p className="text-sm text-buap-azul-claro font-semibold mb-4">
-                    📚 Incluye {numCursos} {numCursos === 1 ? 'curso' : 'cursos'}
+                    Incluye {numCursos} {numCursos === 1 ? 'curso' : 'cursos'}
                   </p>
 
                   <p className="text-gray-600 text-sm mb-8 line-clamp-4 flex-1">

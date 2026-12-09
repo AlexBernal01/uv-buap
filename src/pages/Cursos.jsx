@@ -52,11 +52,7 @@ export default function Cursos() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       loading="lazy"
                     />
-                    <div className="absolute top-4 left-4">
-                      <span className="text-xs font-bold uppercase tracking-wider bg-buap-azul-oscuro text-white px-3 py-1 rounded-sm shadow-sm">
-                        {curso.carrera}
-                      </span>
-                    </div>
+                    {/* ETIQUETA DE CARRERA ELIMINADA AQUÍ */}
                   </a>
                 ) : (
                   <div className="relative h-48 w-full overflow-hidden bg-gray-200 block group cursor-default">
@@ -66,11 +62,7 @@ export default function Cursos() {
                       className="w-full h-full object-cover"
                       loading="lazy"
                     />
-                    <div className="absolute top-4 left-4">
-                      <span className="text-xs font-bold uppercase tracking-wider bg-buap-azul-oscuro text-white px-3 py-1 rounded-sm shadow-sm">
-                        {curso.carrera}
-                      </span>
-                    </div>
+                    {/* ETIQUETA DE CARRERA ELIMINADA AQUÍ */}
                   </div>
                 )}
 
