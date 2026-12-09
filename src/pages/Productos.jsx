@@ -55,11 +55,11 @@ export default function Productos() {
               <div key={producto.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col border-t-4 border-t-buap-azul-oscuro">
                 
                 {producto.imagen_url ? (
-                  <div className="relative h-48 w-full bg-gray-200">
+                  <div className="relative h-52 w-full bg-gray-200">
                     <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-cover" />
                     {producto.categoria && (
                       <div className="absolute top-4 left-4">
-                        <span className="text-xs font-bold uppercase tracking-wider bg-buap-azul-oscuro text-white px-3 py-1 rounded-sm shadow-sm">
+                        <span className="text-xs font-bold uppercase tracking-wider bg-buap-azul-oscuro/90 text-white px-3 py-1 rounded-sm shadow-sm backdrop-blur-sm">
                           {producto.categoria}
                         </span>
                       </div>
@@ -80,7 +80,6 @@ export default function Productos() {
                     {producto.nombre}
                   </h3>
                   
-                  {/* Etiquetas con un poco más de margen */}
                   {listaEtiquetas.length > 0 && (
                     <div className="flex flex-wrap gap-2 mb-4">
                       {listaEtiquetas.map((et, i) => (
