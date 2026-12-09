@@ -3,29 +3,44 @@ import { Link } from 'react-router-dom';
 
 export default function Productos() {
   const [productos, setProductos] = useState([]);
+  const [cursosData, setCursosData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const API_URL = import.meta.env.VITE_API_URL;
 
   useEffect(() => {
-    const fetchProductos = async () => {
+    const fetchDatos = async () => {
       try {
-        const res = await fetch(`${API_URL}/productos`);
-        if (!res.ok) throw new Error('Error al cargar los productos');
-        const data = await res.json();
-        setProductos(data);
+        const [resProd, resCursos] = await Promise.all([
+          fetch(`${API_URL}/productos`),
+          fetch(`${API_URL}/cursos`)
+        ]);
+        
+        if (!resProd.ok || !resCursos.ok) throw new Error('Error al cargar los datos');
+        
+        const dataProd = await resProd.json();
+        const dataCursos = await resCursos.json();
+        
+        setProductos(dataProd);
+        setCursosData(dataCursos);
       } catch (err) {
         setError(err.message);
       } finally {
         setLoading(false);
       }
     };
-    fetchProductos();
+    fetchDatos();
   }, [API_URL]);
 
   if (loading) return <p className="p-8 text-center text-gray-400">Cargando productos...</p>;
   if (error) return <p className="p-8 text-center text-red-500">Error: {error}</p>;
+
+  const extraerHoras = (texto) => {
+    if (!texto) return 0;
+    const match = texto.match(/\d+/);
+    return match ? parseInt(match[0], 10) : 0;
+  };
 
   return (
     <section className="py-16 bg-gray-50 min-h-screen">
@@ -41,13 +56,21 @@ export default function Productos() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {productos.map((producto) => {
-            let numCursos = 0;
+            let idsCursos = [];
             try {
-              const cursos = typeof producto.cursos_incluidos === 'string' 
+              idsCursos = typeof producto.cursos_incluidos === 'string' 
                 ? JSON.parse(producto.cursos_incluidos) 
-                : producto.cursos_incluidos;
-              numCursos = cursos?.length || 0;
+                : (producto.cursos_incluidos || []);
             } catch (e) {}
+
+  
+            const cursosDelProducto = cursosData.filter(c => idsCursos.includes(c.id));
+            const numCursos = cursosDelProducto.length;
+            
+  
+            const totalHoras = cursosDelProducto.reduce((suma, curso) => {
+              return suma + extraerHoras(curso.duracion);
+            }, 0);
 
             const listaEtiquetas = producto.etiqueta ? producto.etiqueta.split(',').map(e => e.trim()) : [];
 
@@ -90,9 +113,12 @@ export default function Productos() {
                     </div>
                   )}
 
-                  <p className="text-sm text-buap-azul-claro font-semibold mb-4">
-                    Incluye {numCursos} {numCursos === 1 ? 'curso' : 'cursos'}
-                  </p>
+                
+                  <div className="flex items-center gap-3 mb-4 text-sm font-semibold text-buap-azul-claro">
+                    <span> {numCursos} {numCursos === 1 ? 'curso' : 'cursos'}</span>
+                    <span className="text-gray-300">•</span>
+                    <span>⏱ {totalHoras > 0 ? `${totalHoras} horas totales` : 'Duración variable'}</span>
+                  </div>
 
                   <p className="text-gray-600 text-sm mb-8 line-clamp-4 flex-1">
                     {producto.descripcion || 'Sin descripción disponible.'}

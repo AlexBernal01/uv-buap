@@ -249,7 +249,7 @@ export default function AdminProductos() {
                   
                   <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-100">
                     <span className="text-xs font-semibold text-buap-azul-claro bg-buap-azul-claro/10 px-2 py-1 rounded">
-                      📚 {numCursos} {numCursos === 1 ? 'curso' : 'cursos'}
+                       {numCursos} {numCursos === 1 ? 'curso' : 'cursos'}
                     </span>
                     
                     {/* Botones de acción */}
@@ -277,7 +277,6 @@ export default function AdminProductos() {
         </div>
       )}
 
-      {/* MODAL PARA CREAR/EDITAR */}
       {modalAbierto && (
         <div className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col animate-fadeIn">
@@ -330,7 +329,6 @@ export default function AdminProductos() {
                   />
                 </div>
 
-                {/* ETIQUETAS TIPO REDES SOCIALES */}
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2">Etiquetas (Presiona Enter)</label>
                   <div className="w-full p-2 bg-gray-50 border border-gray-200 rounded-xl focus-within:bg-white focus-within:ring-2 focus-within:ring-buap-azul-claro transition-all flex flex-wrap gap-2 min-h-[48px]">
