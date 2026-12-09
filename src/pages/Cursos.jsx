@@ -16,7 +16,7 @@ export default function Cursos() {
       <div className="max-w-6xl mx-auto px-4">
         <div className="text-center mb-10">
           <h2 className="font-display text-4xl font-bold text-buap-azul-oscuro mb-2">
-            Cursos para Profesores
+            Cursos Disponibles
           </h2>
           <p className="text-gray-600">Explora nuestra oferta académica disponible.</p>
         </div>

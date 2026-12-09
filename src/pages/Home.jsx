@@ -208,7 +208,6 @@ export default function Home() {
 
             </div>
 
-            {/* Columna Derecha - Noticias (Ahora ocupa 4 columnas) */}
             <div className="lg:col-span-4">
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden sticky top-4">
                 <div className="bg-buap-azul-oscuro p-4">

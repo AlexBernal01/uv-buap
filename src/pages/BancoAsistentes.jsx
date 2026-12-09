@@ -67,7 +67,6 @@ function EditorBloques({ bloquesIniciales, onChange }) {
           );
         }
 
-        // CASO ESPECIAL PARA EL ROL EN ASISTENTES
         if (inputActivo === bloque.id && bloque.etiquetaOriginal.toUpperCase().includes('ROL')) {
           return (
             <select
@@ -88,7 +87,6 @@ function EditorBloques({ bloquesIniciales, onChange }) {
           );
         }
 
-        // CASO NORMAL (INPUT DE TEXTO)
         if (inputActivo === bloque.id) {
           return (
             <input
