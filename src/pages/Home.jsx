@@ -7,14 +7,13 @@ import fondoBanner from '../assets/login-architecture.webp';
 
 export default function Home() {
   const { data: pilares, loading: loadingPilares } = useSupabaseData('pilares', {
-    order: 'orden',
+    order: 'id',
     ascending: true
   });
   const { data: productos } = useSupabaseData('productos');
   const { data: cursos } = useSupabaseData('cursos');
 
   const [noticias, setNoticias] = useState([]);
-  const [pilarAbierto, setPilarAbierto] = useState(null);
 
   useEffect(() => {
     const cargarNoticias = async () => {
@@ -32,10 +31,6 @@ export default function Home() {
     cargarNoticias();
   }, []);
 
-  const togglePilar = (id) => {
-    setPilarAbierto(prev => (prev === id ? null : id));
-  };
-
   return (
     <>
       <Hero />
@@ -47,46 +42,34 @@ export default function Home() {
             
             <div className="lg:col-span-8 space-y-8">
               
-              {/* Pilares Estratégicos */}
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-2">
                   <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro">
                     Pilares Estratégicos
                   </h2>
+                  <Link to="/pilares" className="text-sm font-semibold text-buap-azul-claro hover:underline">
+                    Ver detalle →
+                  </Link>
                 </div>
 
                 {loadingPilares ? (
                   <p className="text-gray-400 text-sm">Cargando pilares...</p>
                 ) : (
-                  <div className="space-y-3">
-                    {pilares.map((pilar) => {
-                      const abierto = pilarAbierto === pilar.id;
-                      return (
-                        <div key={pilar.id} className="bg-gray-50 rounded-lg border-l-4 border-buap-azul-claro overflow-hidden">
-                          <button
-                            onClick={() => togglePilar(pilar.id)}
-                            className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-100 transition-colors"
-                          >
-                            <h3 className="font-semibold text-buap-azul-oscuro">
-                              {pilar.nombre}
-                            </h3>
-                            <span className="text-buap-azul-claro text-lg font-bold">
-                              {abierto ? '−' : '+'}
-                            </span>
-                          </button>
-                          {abierto && (
-                            <div className="px-4 pb-4 text-sm text-gray-600 border-t border-gray-200 pt-3">
-                              {pilar.descripcion || 'Sin descripción disponible.'}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {pilares.map((pilar) => (
+                      <div key={pilar.id} className="bg-gray-50 p-5 rounded-lg border-l-4 border-buap-azul-claro">
+                        <h3 className="font-bold text-buap-azul-oscuro mb-1">
+                          {pilar.titulo}
+                        </h3>
+                        <p className="text-xs text-gray-600 line-clamp-3">
+                          {pilar.descripcion}
+                        </p>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
 
-              {/* Cursos Destacados */}
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-2">
                   <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro">
@@ -138,7 +121,6 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Instituciones Aliadas (antes: Productos Insignia) */}
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-2">
                   <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro">
@@ -157,7 +139,6 @@ export default function Home() {
                     return (
                       <div key={producto.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col border-t-4 border-t-buap-azul-oscuro">
                         
-                        {/* Imagen / Logo */}
                         <div className="relative h-36 w-full bg-gray-100">
                           {producto.imagen_url ? (
                             <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-cover" />
@@ -255,7 +236,6 @@ export default function Home() {
 
           </div>
 
-          {/* BANNER BANCO DE PROMPTS */}
           <div className="relative mt-12 rounded-2xl overflow-hidden shadow-xl">
             <img src={fondoBanner} alt="Fondo Banner" className="absolute inset-0 w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-r from-buap-azul-oscuro/95 via-buap-azul-oscuro/80 to-buap-azul-claro/60"></div>
