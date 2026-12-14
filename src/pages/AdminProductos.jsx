@@ -70,7 +70,7 @@ export default function AdminProductos() {
         categoria: producto.categoria || '',
         etiquetas: etiquetasParseadas,
         imagen_url: producto.imagen_url || '',
-        url: producto.url || '',
+        url: producto.url || producto.link_producto || '',
         pais: producto.pais || 'México',
         telefono: producto.telefono || '',
         correo: producto.correo || ''
@@ -98,26 +98,47 @@ export default function AdminProductos() {
     if (!file) return;
 
     setSubiendoImagen(true);
-    
-    // Validar que sea una imagen y no pese más de 2MB (para no saturar la BD)
-    if (!file.type.startsWith('image/')) {
-      alert('Por favor, selecciona un archivo de imagen válido.');
-      setSubiendoImagen(false);
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      alert('La imagen no debe pesar más de 2MB.');
-      setSubiendoImagen(false);
-      return;
-    }
 
     const reader = new FileReader();
-    reader.onloadend = () => {
-      setFormData(prev => ({ ...prev, imagen_url: reader.result }));
-      setSubiendoImagen(false);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 500;
+        const MAX_HEIGHT = 500;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width *= MAX_HEIGHT / height;
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+        
+        setFormData(prev => ({ ...prev, imagen_url: compressedBase64 }));
+        setSubiendoImagen(false);
+      };
+      img.onerror = () => {
+        alert("Error al procesar la imagen");
+        setSubiendoImagen(false);
+      };
+      img.src = event.target.result;
     };
     reader.onerror = () => {
-      alert('Error al leer la imagen.');
+      alert("Error al leer el archivo");
       setSubiendoImagen(false);
     };
     reader.readAsDataURL(file);
@@ -144,7 +165,7 @@ export default function AdminProductos() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setCargando(true);
-    const url = editando ? `${API_URL}/productos/${editando}` : `${API_URL}/productos`;
+    const urlEndpoint = editando ? `${API_URL}/productos/${editando}` : `${API_URL}/productos`;
     const method = editando ? 'PUT' : 'POST';
 
     const payload = {
@@ -160,7 +181,7 @@ export default function AdminProductos() {
     };
 
     try {
-      const res = await fetch(url, {
+      const res = await fetch(urlEndpoint, {
         method,
         headers: { 
           'Content-Type': 'application/json',
@@ -207,6 +228,7 @@ export default function AdminProductos() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {productos.map((producto) => {
             const listaEtiquetas = producto.etiqueta ? producto.etiqueta.split(',').map(e => e.trim()).filter(Boolean) : [];
+            const urlFinal = producto.url || producto.link_producto;
 
             return (
               <div key={producto.id} className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col group">
@@ -240,28 +262,20 @@ export default function AdminProductos() {
                   
                   <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-100">
                     <a 
-                      href={producto.url || '#'} 
+                      href={urlFinal || '#'} 
                       target="_blank" 
                       rel="noopener noreferrer" 
                       className="text-xs font-semibold text-buap-azul-claro bg-buap-azul-claro/10 px-2 py-1 rounded hover:underline truncate max-w-[60%]"
-                      title={producto.url}
+                      title={urlFinal}
                     >
-                      {producto.url ? 'Ver sitio ↗' : 'Sin URL'}
+                      {urlFinal ? 'Ver sitio ↗' : 'Sin URL'}
                     </a>
                     
                     <div className="flex gap-2">
-                      <button 
-                        onClick={() => abrirModal(producto)} 
-                        className="p-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
-                        title="Editar"
-                      >
+                      <button onClick={() => abrirModal(producto)} className="p-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors" title="Editar">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                       </button>
-                      <button 
-                        onClick={() => handleEliminar(producto.id)} 
-                        className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
-                        title="Eliminar"
-                      >
+                      <button onClick={() => handleEliminar(producto.id)} className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors" title="Eliminar">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                       </button>
                     </div>
@@ -369,20 +383,14 @@ export default function AdminProductos() {
                     <div className="flex items-center gap-3">
                       <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 border border-gray-200">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        {subiendoImagen ? 'Procesando...' : 'Subir desde mi PC'}
-                        <input 
-                          type="file" 
-                          accept="image/*" 
-                          onChange={handleSubirImagen} 
-                          className="hidden" 
-                          disabled={subiendoImagen}
-                        />
+                        {subiendoImagen ? 'Optimizando...' : 'Subir desde mi PC'}
+                        <input type="file" accept="image/*" onChange={handleSubirImagen} className="hidden" disabled={subiendoImagen} />
                       </label>
                     </div>
                   </div>
 
                   {formData.imagen_url && (
-                    <div className="mt-3 h-32 w-full md:w-1/2 bg-gray-100 rounded-lg overflow-hidden border border-gray-200 flex items-center justify-center">
+                    <div className="mt-3 h-32 w-full bg-gray-100 rounded-lg overflow-hidden border border-gray-200 flex items-center justify-center">
                       <img src={formData.imagen_url} alt="Previsualización" className="max-h-full max-w-full object-contain p-2" />
                     </div>
                   )}
@@ -422,18 +430,10 @@ export default function AdminProductos() {
               </div>
 
               <div className="pt-6 mt-6 border-t border-gray-100 flex justify-end gap-3">
-                <button 
-                  type="button" 
-                  onClick={() => setModalAbierto(false)} 
-                  className="px-6 py-2.5 rounded-xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
-                >
+                <button type="button" onClick={() => setModalAbierto(false)} className="px-6 py-2.5 rounded-xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors">
                   Cancelar
                 </button>
-                <button 
-                  type="submit" 
-                  disabled={cargando || subiendoImagen} 
-                  className="px-6 py-2.5 rounded-xl font-bold text-white bg-buap-azul-oscuro hover:bg-buap-azul-claro transition-colors shadow-md disabled:opacity-70 flex items-center gap-2"
-                >
+                <button type="submit" disabled={cargando || subiendoImagen} className="px-6 py-2.5 rounded-xl font-bold text-white bg-buap-azul-oscuro hover:bg-buap-azul-claro transition-colors shadow-md disabled:opacity-70 flex items-center gap-2">
                   {cargando ? 'Guardando...' : 'Guardar Institución'}
                 </button>
               </div>
