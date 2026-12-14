@@ -63,20 +63,31 @@ export default function Home() {
                 {loadingPilares ? (
                   <p className="text-gray-400 text-sm">Cargando pilares...</p>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    {pilares.map((pilar, index) => (
-                      <div key={pilar.id} className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow flex flex-col items-center text-center">
-                        <div className="w-12 h-12 bg-buap-azul-oscuro/5 text-buap-azul-claro rounded-full flex items-center justify-center mb-3">
-                          {ICONOS_PILARES[index % ICONOS_PILARES.length]}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+                    {pilares.map((pilar, index) => {
+                      let colStart = "";
+                      if (pilares.length === 5) {
+                        if (index === 3) colStart = "lg:col-start-2 lg:col-span-2";
+                        if (index === 4) colStart = "lg:col-start-4 lg:col-span-2";
+                      }
+
+                      return (
+                        <div 
+                          key={pilar.id} 
+                          className={`bg-white p-5 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow flex flex-col items-center text-center col-span-1 sm:col-span-1 lg:col-span-2 ${colStart}`}
+                        >
+                          <div className="w-12 h-12 bg-buap-azul-oscuro/5 text-buap-azul-claro rounded-full flex items-center justify-center mb-3">
+                            {ICONOS_PILARES[index % ICONOS_PILARES.length]}
+                          </div>
+                          <h3 className="font-bold text-sm text-buap-azul-oscuro mb-2 leading-tight">
+                            {pilar.titulo}
+                          </h3>
+                          <p className="text-xs text-gray-500 line-clamp-3">
+                            {pilar.descripcion}
+                          </p>
                         </div>
-                        <h3 className="font-bold text-sm text-buap-azul-oscuro mb-2 leading-tight">
-                          {pilar.titulo}
-                        </h3>
-                        <p className="text-xs text-gray-500 line-clamp-3">
-                          {pilar.descripcion}
-                        </p>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
