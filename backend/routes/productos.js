@@ -11,7 +11,6 @@ const validarCampos = (req, res, next) => {
     next();
 };
 
-
 router.get('/', async (req, res) => {
     try {
         const [rows] = await pool.query('SELECT * FROM productos');
@@ -20,7 +19,6 @@ router.get('/', async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 });
-
 
 router.get('/:id', async (req, res) => {
     try {
@@ -32,7 +30,6 @@ router.get('/:id', async (req, res) => {
     }
 });
 
-
 router.post('/', 
     verificarToken, 
     body('nombre').trim().notEmpty().withMessage('El nombre es obligatorio'),
@@ -40,7 +37,7 @@ router.post('/',
     body('categoria').trim(),
     body('etiqueta').trim(),
     body('url').trim().notEmpty().withMessage('La URL es obligatoria').isURL().withMessage('URL inválida'),
-    body('imagen_url').trim().optional({ checkFalsy: true }), // Ya no validamos isURL() estricto aquí por si suben imágenes en Base64
+    body('imagen_url').trim().optional({ checkFalsy: true }), 
     validarCampos,
     async (req, res) => {
         try {

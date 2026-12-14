@@ -15,10 +15,8 @@ dotenv.config();
 
 const app = express();
 
-
 const corsOptions = {
     origin: function (origin, callback) {
-        
         if (!origin || origin.endsWith('.vercel.app') || origin.includes('localhost')) {
             callback(null, true);
         } else {
@@ -29,17 +27,8 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
-app.use(express.json());
-
-/*
-const loginLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 10,
-    message: { error: 'Demasiados intentos. Intenta más tarde.' }
-});
-app.use('/api/auth/login', loginLimiter);
-*/
-
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/noticias', noticiasRoutes);
@@ -53,7 +42,6 @@ app.use(helmet());
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', message: 'API UVIE funcionando' });
 });
-
 
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, async () => {

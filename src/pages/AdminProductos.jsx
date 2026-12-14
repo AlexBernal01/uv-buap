@@ -126,7 +126,7 @@ export default function AdminProductos() {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, width, height);
 
-        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.85);
         
         setFormData(prev => ({ ...prev, imagen_url: compressedBase64 }));
         setSubiendoImagen(false);
