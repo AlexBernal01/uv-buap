@@ -43,7 +43,6 @@ export default function Home() {
       <section className="py-12 bg-gray-50 min-h-screen">
         <div className="max-w-7xl mx-auto px-4">
           
-          {/* CAMBIO AQUÍ: le damos 8 columnas al contenido y 4 a las noticias (antes era 2 y 1) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             
             <div className="lg:col-span-8 space-y-8">
@@ -87,7 +86,7 @@ export default function Home() {
                 )}
               </div>
 
-              {/* Cursos Destacados (SIN ETIQUETAS) */}
+              {/* Cursos Destacados */}
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-2">
                   <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro">
@@ -139,30 +138,31 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Productos Insignia (DISEÑO CON IMAGEN GRANDE) */}
+              {/* Instituciones Aliadas (antes: Productos Insignia) */}
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-2">
                   <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro">
-                    Productos Insignia
+                    Instituciones Aliadas
                   </h2>
                   <Link to="/productos" className="text-sm font-semibold text-buap-azul-claro hover:underline">
-                    Ver todos →
+                    Ver todas →
                   </Link>
                 </div>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                   {productos.slice(0, 3).map((producto) => {
                     const etiquetas = producto.etiqueta ? producto.etiqueta.split(',').map(e => e.trim()) : [];
+                    const urlDestino = producto.url && producto.url.trim() !== '' ? producto.url : null;
                     
                     return (
                       <div key={producto.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col border-t-4 border-t-buap-azul-oscuro">
                         
-                        {/* Imagen Grande */}
+                        {/* Imagen / Logo */}
                         <div className="relative h-36 w-full bg-gray-100">
                           {producto.imagen_url ? (
                             <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-cover" />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm font-medium bg-gray-50">Sin imagen</div>
+                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm font-medium bg-gray-50">Sin logo</div>
                           )}
                           {producto.categoria && (
                             <div className="absolute top-3 left-3">
@@ -178,7 +178,6 @@ export default function Home() {
                             {producto.nombre}
                           </h3>
                           
-                          {/* Etiquetas */}
                           {etiquetas.length > 0 && (
                             <div className="flex flex-wrap gap-1 mb-3">
                               {etiquetas.map((et, i) => (
@@ -193,12 +192,20 @@ export default function Home() {
                             {producto.descripcion}
                           </p>
                           
-                          <Link 
-                            to={`/productos/${producto.id}`} 
-                            className="w-full text-center bg-gray-50 text-buap-azul-oscuro border border-gray-200 font-semibold py-2 px-3 rounded-lg hover:bg-buap-azul-oscuro hover:text-white transition-colors text-xs mt-auto"
-                          >
-                            Ver producto →
-                          </Link>
+                          {urlDestino ? (
+                            <a
+                              href={urlDestino}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="w-full text-center bg-gray-50 text-buap-azul-oscuro border border-gray-200 font-semibold py-2 px-3 rounded-lg hover:bg-buap-azul-oscuro hover:text-white transition-colors text-xs mt-auto"
+                            >
+                              Visitar sitio →
+                            </a>
+                          ) : (
+                            <span className="w-full text-center bg-gray-50 text-gray-400 border border-gray-200 font-semibold py-2 px-3 rounded-lg text-xs mt-auto cursor-not-allowed">
+                              Próximamente
+                            </span>
+                          )}
                         </div>
                       </div>
                     );

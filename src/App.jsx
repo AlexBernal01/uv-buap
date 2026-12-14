@@ -12,19 +12,17 @@ import Cursos from './pages/Cursos';
 import BancoPrompters from './pages/BancoPrompters';
 import Chatbot from './components/Chatbot';
 import BancoAsistentes from './pages/BancoAsistentes';
-
+import SobreNosotros from './pages/SobreNosotros';
 import Login from './pages/Login';
 import AdminCursos from './pages/AdminCursos';
 import AdminProductos from './pages/AdminProductos';
 import AdminDevZone from './pages/AdminDevZone';
 import AdminRoute from './components/AdminRoute';
 
-// Componente para registrar visitas
 function RegistrarVisitas() {
   const location = useLocation();
 
   useEffect(() => {
-    // Cada que cambie la URL, registramos la visita en el backend
     fetch(`${import.meta.env.VITE_API_URL}/visitas`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -33,13 +31,13 @@ function RegistrarVisitas() {
     
   }, [location.pathname]);
 
-  return null; // No renderiza nada visualmente
+  return null; 
 }
 
 function App() {
   return (
     <BrowserRouter>
-      <RegistrarVisitas /> {/* <-- Aquí activamos el contador de visitas */}
+      <RegistrarVisitas /> 
       
       <Routes>
         <Route element={<Layout />}>
@@ -49,6 +47,7 @@ function App() {
           <Route path="/productos/:id" element={<ProductoDetalle />} />
           <Route path="/noticias" element={<Noticias />} />
           <Route path="/cursos" element={<Cursos />} />
+          <Route path="/Sobre-Nosotros" element={<SobreNosotros/>} />
           <Route path="/banco-prompters" element={<BancoPrompters />} />
           <Route path="banco-asistentes" element={<BancoAsistentes/>} />
           <Route path="/dev" element={<DevZone />} />
