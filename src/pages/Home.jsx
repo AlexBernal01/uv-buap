@@ -55,9 +55,7 @@ export default function Home() {
                   <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro">
                     Pilares Estratégicos
                   </h2>
-                  <Link to="/pilares" className="text-sm font-semibold text-buap-azul-claro hover:underline">
-                    Ver detalle →
-                  </Link>
+                  
                 </div>
 
                 {loadingPilares ? (
