@@ -39,20 +39,18 @@ router.post('/',
     body('descripcion').trim(),
     body('categoria').trim(),
     body('etiqueta').trim(),
-    
-    body('imagen_url').trim().optional({ checkFalsy: true }).isURL().withMessage('URL de imagen inválida'),
+    body('url').trim().notEmpty().withMessage('La URL es obligatoria').isURL().withMessage('URL inválida'),
+    body('imagen_url').trim().optional({ checkFalsy: true }), // Ya no validamos isURL() estricto aquí por si suben imágenes en Base64
     validarCampos,
     async (req, res) => {
         try {
-            const { nombre, descripcion, categoria, etiqueta, imagen_url, cursos_incluidos } = req.body;
-            
-            const cursosString = JSON.stringify(cursos_incluidos || []);
+            const { nombre, descripcion, categoria, etiqueta, imagen_url, url } = req.body;
 
             await pool.query(
-                'INSERT INTO productos (nombre, descripcion, categoria, etiqueta, imagen_url, cursos_incluidos) VALUES (?, ?, ?, ?, ?, ?)',
-                [nombre, descripcion, categoria, etiqueta, imagen_url, cursosString]
+                'INSERT INTO productos (nombre, descripcion, categoria, etiqueta, imagen_url, url) VALUES (?, ?, ?, ?, ?, ?)',
+                [nombre, descripcion, categoria, etiqueta, imagen_url, url]
             );
-            res.json({ mensaje: 'Producto creado exitosamente' });
+            res.json({ mensaje: 'Institución creada exitosamente' });
         } catch (error) {
             console.error("Error en BD al crear producto:", error);
             res.status(500).json({ error: error.message });
@@ -63,15 +61,13 @@ router.post('/',
 router.put('/:id', verificarToken, async (req, res) => {
     try {
         const { id } = req.params;
-        const { nombre, descripcion, categoria, etiqueta, imagen_url, cursos_incluidos } = req.body;
-        
-        const cursosString = JSON.stringify(cursos_incluidos || []);
+        const { nombre, descripcion, categoria, etiqueta, imagen_url, url } = req.body;
 
         await pool.query(
-            'UPDATE productos SET nombre=?, descripcion=?, categoria=?, etiqueta=?, imagen_url=?, cursos_incluidos=? WHERE id=?',
-            [nombre, descripcion, categoria, etiqueta, imagen_url, cursosString, id]
+            'UPDATE productos SET nombre=?, descripcion=?, categoria=?, etiqueta=?, imagen_url=?, url=? WHERE id=?',
+            [nombre, descripcion, categoria, etiqueta, imagen_url, url, id]
         );
-        res.json({ mensaje: 'Producto actualizado' });
+        res.json({ mensaje: 'Institución actualizada' });
     } catch (error) {
         console.error("Error en BD al actualizar producto:", error);
         res.status(500).json({ error: error.message });
@@ -81,7 +77,7 @@ router.put('/:id', verificarToken, async (req, res) => {
 router.delete('/:id', verificarToken, async (req, res) => {
     try {
         await pool.query('DELETE FROM productos WHERE id=?', [req.params.id]);
-        res.json({ mensaje: 'Producto eliminado' });
+        res.json({ mensaje: 'Institución eliminada' });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
