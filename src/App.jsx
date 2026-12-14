@@ -47,7 +47,7 @@ function App() {
           <Route path="/productos/:id" element={<ProductoDetalle />} />
           <Route path="/noticias" element={<Noticias />} />
           <Route path="/cursos" element={<Cursos />} />
-          <Route path="/Sobre-Nosotros" element={<SobreNosotros/>} />
+          <Route path="/sobre-nosotros" element={<SobreNosotros/>} />
           <Route path="/banco-prompters" element={<BancoPrompters />} />
           <Route path="banco-asistentes" element={<BancoAsistentes/>} />
           <Route path="/dev" element={<DevZone />} />
