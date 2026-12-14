@@ -5,7 +5,7 @@ const router = express.Router();
 
 router.get('/', async (req, res) => {
     try {
-        const [rows] = await pool.query('SELECT * FROM pilares ORDER BY orden ASC');
+        const [rows] = await pool.query('SELECT * FROM pilares');
         res.json(rows);
     } catch (error) {
         res.status(500).json({ error: error.message });
