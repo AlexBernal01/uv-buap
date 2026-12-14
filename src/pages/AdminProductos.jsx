@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
-
+import { supabase } from '../lib/supabaseClient'; 
 export default function AdminProductos() {
   const [productos, setProductos] = useState([]);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editando, setEditando] = useState(null);
-
-  const [formData, setFormData] = useState({
-    nombre: '',
-    descripcion: '',
+  
+  const [formData, setFormData] = useState({ 
+    nombre: '', 
+    descripcion: '', 
     categoria: '',
     etiquetas: [],
     imagen_url: '',
@@ -19,9 +19,11 @@ export default function AdminProductos() {
 
   const [inputEtiqueta, setInputEtiqueta] = useState('');
   const [cargando, setCargando] = useState(false);
+  const [subiendoImagen, setSubiendoImagen] = useState(false);
 
   const API_URL = import.meta.env.VITE_API_URL;
   const token = localStorage.getItem('uvie_token');
+  const BUCKET_NAME = 'imagenes';
 
   useEffect(() => {
     fetchProductos();
@@ -53,11 +55,11 @@ export default function AdminProductos() {
   const abrirModal = (producto = null) => {
     if (producto) {
       setEditando(producto.id);
-
+      
       let etiquetasParseadas = [];
       try {
         if (producto.etiqueta) {
-          etiquetasParseadas = typeof producto.etiqueta === 'string'
+          etiquetasParseadas = typeof producto.etiqueta === 'string' 
             ? producto.etiqueta.split(',').map(e => e.trim()).filter(Boolean)
             : producto.etiqueta;
         }
@@ -76,9 +78,9 @@ export default function AdminProductos() {
       });
     } else {
       setEditando(null);
-      setFormData({
-        nombre: '',
-        descripcion: '',
+      setFormData({ 
+        nombre: '', 
+        descripcion: '', 
         categoria: '',
         etiquetas: [],
         imagen_url: '',
@@ -90,6 +92,34 @@ export default function AdminProductos() {
     }
     setInputEtiqueta('');
     setModalAbierto(true);
+  };
+
+  const handleSubirImagen = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setSubiendoImagen(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `productos/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from(BUCKET_NAME)
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from(BUCKET_NAME)
+        .getPublicUrl(filePath);
+
+      setFormData(prev => ({ ...prev, imagen_url: publicUrl }));
+    } catch (error) {
+      alert('Error al subir la imagen: ' + error.message);
+    } finally {
+      setSubiendoImagen(false);
+    }
   };
 
   const agregarEtiqueta = (e) => {
@@ -131,7 +161,7 @@ export default function AdminProductos() {
     try {
       const res = await fetch(url, {
         method,
-        headers: {
+        headers: { 
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
@@ -154,14 +184,13 @@ export default function AdminProductos() {
 
   return (
     <div className="p-8 lg:p-12 max-w-7xl mx-auto">
-
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
           <h1 className="text-3xl font-bold text-buap-azul-oscuro">Gestión de Productos</h1>
           <p className="text-gray-500 mt-2">Administra las instituciones aliadas y sus enlaces.</p>
         </div>
-        <button
-          onClick={() => abrirModal()}
+        <button 
+          onClick={() => abrirModal()} 
           className="flex items-center gap-2 bg-buap-azul-oscuro text-white px-6 py-3 rounded-xl font-bold hover:bg-buap-azul-claro transition-all shadow-md hover:shadow-lg"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"></path></svg>
@@ -176,13 +205,10 @@ export default function AdminProductos() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {productos.map((producto) => {
-            const listaEtiquetas = producto.etiqueta
-              ? producto.etiqueta.split(',').map(e => e.trim()).filter(Boolean)
-              : [];
+            const listaEtiquetas = producto.etiqueta ? producto.etiqueta.split(',').map(e => e.trim()).filter(Boolean) : [];
 
             return (
               <div key={producto.id} className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col group">
-
                 <div className="relative h-40 w-full overflow-hidden bg-gray-100">
                   {producto.imagen_url ? (
                     <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -198,7 +224,7 @@ export default function AdminProductos() {
 
                 <div className="p-5 flex flex-col flex-1">
                   <h3 className="font-bold text-lg text-gray-800 line-clamp-2 leading-tight mb-2">{producto.nombre}</h3>
-
+                  
                   {listaEtiquetas.length > 0 && (
                     <div className="flex flex-wrap gap-1 mb-2">
                       {listaEtiquetas.map((et, i) => (
@@ -210,28 +236,28 @@ export default function AdminProductos() {
                   )}
 
                   <p className="text-sm text-gray-500 line-clamp-2 mb-4 flex-1">{producto.descripcion || 'Sin descripción'}</p>
-
+                  
                   <div className="flex items-center justify-between mt-auto pt-4 border-t border-gray-100">
-                    <a
-                      href={producto.url || '#'}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <a 
+                      href={producto.url || '#'} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
                       className="text-xs font-semibold text-buap-azul-claro bg-buap-azul-claro/10 px-2 py-1 rounded hover:underline truncate max-w-[60%]"
                       title={producto.url}
                     >
                       {producto.url ? 'Ver sitio ↗' : 'Sin URL'}
                     </a>
-
+                    
                     <div className="flex gap-2">
-                      <button
-                        onClick={() => abrirModal(producto)}
+                      <button 
+                        onClick={() => abrirModal(producto)} 
                         className="p-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
                         title="Editar"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                       </button>
-                      <button
-                        onClick={() => handleEliminar(producto.id)}
+                      <button 
+                        onClick={() => handleEliminar(producto.id)} 
                         className="p-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
                         title="Eliminar"
                       >
@@ -249,39 +275,37 @@ export default function AdminProductos() {
       {modalAbierto && (
         <div className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col animate-fadeIn">
-
+            
             <div className="p-6 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white z-10">
               <h2 className="text-2xl font-bold text-buap-azul-oscuro">
                 {editando ? 'Editar Institución' : 'Nueva Institución'}
               </h2>
-              <button
-                onClick={() => setModalAbierto(false)}
-                className="text-gray-400 hover:text-red-500 bg-gray-50 hover:bg-red-50 p-2 rounded-full transition-colors"
-              >
+              <button onClick={() => setModalAbierto(false)} className="text-gray-400 hover:text-red-500 bg-gray-50 hover:bg-red-50 p-2 rounded-full transition-colors">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                
                 <div className="md:col-span-2">
                   <label className="block text-sm font-bold text-gray-700 mb-2">Nombre de la Institución *</label>
-                  <input
-                    type="text"
-                    value={formData.nombre}
-                    onChange={(e) => setFormData({...formData, nombre: e.target.value})}
-                    required
-                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all"
+                  <input 
+                    type="text" 
+                    value={formData.nombre} 
+                    onChange={(e) => setFormData({...formData, nombre: e.target.value})} 
+                    required 
+                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all" 
                     placeholder="Ej. Cámara Nacional de Comercio"
                   />
                 </div>
-
+                
                 <div className="md:col-span-2">
                   <label className="block text-sm font-bold text-gray-700 mb-2">Descripción</label>
-                  <textarea
-                    value={formData.descripcion}
-                    onChange={(e) => setFormData({...formData, descripcion: e.target.value})}
-                    rows="3"
+                  <textarea 
+                    value={formData.descripcion} 
+                    onChange={(e) => setFormData({...formData, descripcion: e.target.value})} 
+                    rows="3" 
                     className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all"
                     placeholder="Breve descripción de la institución..."
                   ></textarea>
@@ -289,17 +313,17 @@ export default function AdminProductos() {
 
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2">Categoría</label>
-                  <input
-                    type="text"
-                    value={formData.categoria}
-                    onChange={(e) => setFormData({...formData, categoria: e.target.value})}
-                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all"
+                  <input 
+                    type="text" 
+                    value={formData.categoria} 
+                    onChange={(e) => setFormData({...formData, categoria: e.target.value})} 
+                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all" 
                     placeholder="Ej. Comercio"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Etiquetas (Enter)</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">Etiquetas (Enter o coma)</label>
                   <div className="w-full p-2 bg-gray-50 border border-gray-200 rounded-xl focus-within:bg-white focus-within:ring-2 focus-within:ring-buap-azul-claro transition-all flex flex-wrap gap-2 min-h-[48px]">
                     {formData.etiquetas.map((et, i) => (
                       <span key={i} className="flex items-center gap-1 bg-gray-200 text-gray-700 px-3 py-1 rounded-full text-sm font-medium">
@@ -307,8 +331,8 @@ export default function AdminProductos() {
                         <button type="button" onClick={() => eliminarEtiqueta(et)} className="text-gray-500 hover:text-red-500 font-bold">×</button>
                       </span>
                     ))}
-                    <input
-                      type="text"
+                    <input 
+                      type="text" 
                       value={inputEtiqueta}
                       onChange={(e) => setInputEtiqueta(e.target.value)}
                       onKeyDown={agregarEtiqueta}
@@ -320,76 +344,94 @@ export default function AdminProductos() {
 
                 <div className="md:col-span-2">
                   <label className="block text-sm font-bold text-gray-700 mb-2">URL del sitio (destino del clic) *</label>
-                  <input
-                    type="url"
-                    value={formData.url}
-                    onChange={(e) => setFormData({...formData, url: e.target.value})}
+                  <input 
+                    type="url" 
+                    value={formData.url} 
+                    onChange={(e) => setFormData({...formData, url: e.target.value})} 
                     required
-                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all"
+                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all" 
                     placeholder="https://www.institucion.org"
                   />
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-bold text-gray-700 mb-2">URL del Logo</label>
-                  <input
-                    type="url"
-                    value={formData.imagen_url}
-                    onChange={(e) => setFormData({...formData, imagen_url: e.target.value})}
-                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all"
-                    placeholder="https://.../logo.png"
-                  />
+                  <label className="block text-sm font-bold text-gray-700 mb-2">Logo o Imagen</label>
+                  <div className="flex flex-col gap-3">
+                    <input 
+                      type="url" 
+                      value={formData.imagen_url} 
+                      onChange={(e) => setFormData({...formData, imagen_url: e.target.value})} 
+                      className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all" 
+                      placeholder="Pega una URL o sube un archivo abajo"
+                    />
+                    
+                    <div className="flex items-center gap-3">
+                      <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2">
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        {subiendoImagen ? 'Subiendo...' : 'Subir desde mi PC'}
+                        <input 
+                          type="file" 
+                          accept="image/*" 
+                          onChange={handleSubirImagen} 
+                          className="hidden" 
+                          disabled={subiendoImagen}
+                        />
+                      </label>
+                      {subiendoImagen && <span className="text-sm text-buap-azul-claro animate-pulse">Procesando archivo...</span>}
+                    </div>
+                  </div>
+
                   {formData.imagen_url && (
                     <div className="mt-3 h-32 w-full md:w-1/2 bg-gray-100 rounded-lg overflow-hidden border">
-                      <img src={formData.imagen_url} alt="Previsualización" className="w-full h-full object-cover" />
+                      <img src={formData.imagen_url} alt="Previsualización" className="w-full h-full object-contain" />
                     </div>
                   )}
                 </div>
 
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2">País</label>
-                  <input
-                    type="text"
-                    value={formData.pais}
-                    onChange={(e) => setFormData({...formData, pais: e.target.value})}
-                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all"
+                  <input 
+                    type="text" 
+                    value={formData.pais} 
+                    onChange={(e) => setFormData({...formData, pais: e.target.value})} 
+                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all" 
                   />
                 </div>
 
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2">Teléfono</label>
-                  <input
-                    type="text"
-                    value={formData.telefono}
-                    onChange={(e) => setFormData({...formData, telefono: e.target.value})}
-                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all"
+                  <input 
+                    type="text" 
+                    value={formData.telefono} 
+                    onChange={(e) => setFormData({...formData, telefono: e.target.value})} 
+                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all" 
                     placeholder="+52 222 ..."
                   />
                 </div>
 
                 <div className="md:col-span-2">
                   <label className="block text-sm font-bold text-gray-700 mb-2">Correo de contacto</label>
-                  <input
-                    type="email"
-                    value={formData.correo}
-                    onChange={(e) => setFormData({...formData, correo: e.target.value})}
-                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all"
+                  <input 
+                    type="email" 
+                    value={formData.correo} 
+                    onChange={(e) => setFormData({...formData, correo: e.target.value})} 
+                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all" 
                     placeholder="contacto@..."
                   />
                 </div>
               </div>
 
               <div className="pt-6 mt-6 border-t border-gray-100 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setModalAbierto(false)}
+                <button 
+                  type="button" 
+                  onClick={() => setModalAbierto(false)} 
                   className="px-6 py-2.5 rounded-xl font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
                 >
                   Cancelar
                 </button>
-                <button
-                  type="submit"
-                  disabled={cargando}
+                <button 
+                  type="submit" 
+                  disabled={cargando || subiendoImagen} 
                   className="px-6 py-2.5 rounded-xl font-bold text-white bg-buap-azul-oscuro hover:bg-buap-azul-claro transition-colors shadow-md disabled:opacity-70 flex items-center gap-2"
                 >
                   {cargando ? 'Guardando...' : 'Guardar Institución'}
