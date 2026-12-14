@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabaseClient'; 
+
 export default function AdminProductos() {
   const [productos, setProductos] = useState([]);
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -23,7 +23,6 @@ export default function AdminProductos() {
 
   const API_URL = import.meta.env.VITE_API_URL;
   const token = localStorage.getItem('uvie_token');
-  const BUCKET_NAME = 'imagenes';
 
   useEffect(() => {
     fetchProductos();
@@ -94,32 +93,34 @@ export default function AdminProductos() {
     setModalAbierto(true);
   };
 
-  const handleSubirImagen = async (e) => {
+  const handleSubirImagen = (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
     setSubiendoImagen(true);
-    try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
-      const filePath = `productos/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from(BUCKET_NAME)
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from(BUCKET_NAME)
-        .getPublicUrl(filePath);
-
-      setFormData(prev => ({ ...prev, imagen_url: publicUrl }));
-    } catch (error) {
-      alert('Error al subir la imagen: ' + error.message);
-    } finally {
+    
+    // Validar que sea una imagen y no pese más de 2MB (para no saturar la BD)
+    if (!file.type.startsWith('image/')) {
+      alert('Por favor, selecciona un archivo de imagen válido.');
       setSubiendoImagen(false);
+      return;
     }
+    if (file.size > 2 * 1024 * 1024) {
+      alert('La imagen no debe pesar más de 2MB.');
+      setSubiendoImagen(false);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setFormData(prev => ({ ...prev, imagen_url: reader.result }));
+      setSubiendoImagen(false);
+    };
+    reader.onerror = () => {
+      alert('Error al leer la imagen.');
+      setSubiendoImagen(false);
+    };
+    reader.readAsDataURL(file);
   };
 
   const agregarEtiqueta = (e) => {
@@ -209,9 +210,9 @@ export default function AdminProductos() {
 
             return (
               <div key={producto.id} className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col group">
-                <div className="relative h-40 w-full overflow-hidden bg-gray-100">
+                <div className="relative h-40 w-full overflow-hidden bg-gray-100 flex items-center justify-center">
                   {producto.imagen_url ? (
-                    <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-contain p-2" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-400 font-medium">Sin logo</div>
                   )}
@@ -358,7 +359,7 @@ export default function AdminProductos() {
                   <label className="block text-sm font-bold text-gray-700 mb-2">Logo o Imagen</label>
                   <div className="flex flex-col gap-3">
                     <input 
-                      type="url" 
+                      type="text" 
                       value={formData.imagen_url} 
                       onChange={(e) => setFormData({...formData, imagen_url: e.target.value})} 
                       className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-buap-azul-claro focus:border-transparent transition-all" 
@@ -366,9 +367,9 @@ export default function AdminProductos() {
                     />
                     
                     <div className="flex items-center gap-3">
-                      <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2">
+                      <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 border border-gray-200">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        {subiendoImagen ? 'Subiendo...' : 'Subir desde mi PC'}
+                        {subiendoImagen ? 'Procesando...' : 'Subir desde mi PC'}
                         <input 
                           type="file" 
                           accept="image/*" 
@@ -377,13 +378,12 @@ export default function AdminProductos() {
                           disabled={subiendoImagen}
                         />
                       </label>
-                      {subiendoImagen && <span className="text-sm text-buap-azul-claro animate-pulse">Procesando archivo...</span>}
                     </div>
                   </div>
 
                   {formData.imagen_url && (
-                    <div className="mt-3 h-32 w-full md:w-1/2 bg-gray-100 rounded-lg overflow-hidden border">
-                      <img src={formData.imagen_url} alt="Previsualización" className="w-full h-full object-contain" />
+                    <div className="mt-3 h-32 w-full md:w-1/2 bg-gray-100 rounded-lg overflow-hidden border border-gray-200 flex items-center justify-center">
+                      <img src={formData.imagen_url} alt="Previsualización" className="max-h-full max-w-full object-contain p-2" />
                     </div>
                   )}
                 </div>
