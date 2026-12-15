@@ -55,43 +55,6 @@ export default function SobreNosotros() {
           </div>
         </div>
 
-    
-        <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
-          <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro mb-6 border-b border-gray-100 pb-2">
-            Estructura Operativa
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div className="space-y-4">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-buap-azul-oscuro text-white flex items-center justify-center font-bold shrink-0">1</div>
-                <div>
-                  <h4 className="font-bold text-gray-800">Dirección y Coordinación</h4>
-                  <p className="text-sm text-gray-600">Director y Coordinador General (Planeación, Vinculación, Relación AURA, Recursos) / Coordinador Técnico (Herramientas, Dashboards, IA Generativa, Datos).</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-full bg-buap-azul-claro text-white flex items-center justify-center font-bold shrink-0">2</div>
-                <div>
-                  <h4 className="font-bold text-gray-800">Enlace Académico</h4>
-                  <p className="text-sm text-gray-600">Coordinadores de Carrera, Coordinador de Educación Continua y Secretarios (Académico, Investigación, Administrativo).</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="bg-gray-50 p-6 rounded-xl border border-gray-200">
-              <h4 className="font-bold text-buap-azul-oscuro mb-2 flex items-center gap-2">
-                <svg className="w-5 h-5 text-buap-azul-claro" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                Función de la Red de Apoyo
-              </h4>
-              <p className="text-sm text-gray-600 mb-3">
-                Actúan exclusivamente como detectores de necesidades, validadores y facilitadores.
-              </p>
-              <span className="inline-block bg-buap-azul-oscuro text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                Cero carga operativa
-              </span>
-            </div>
-          </div>
-        </div>
 
         <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 text-center">
           <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro mb-4">
