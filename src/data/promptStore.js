@@ -1,28 +1,62 @@
 import { plantillasBase } from './plantillas';
 
-const STORAGE_KEY = 'uvie_prompts_custom';
+const API_URL = import.meta.env.VITE_API_URL;
 
-export function obtenerPlantillas() {
+export async function obtenerPlantillas() {
   try {
-    const guardadas = localStorage.getItem(STORAGE_KEY);
-    if (!guardadas) return plantillasBase;
-    const parseadas = JSON.parse(guardadas);
-    if (!Array.isArray(parseadas) || parseadas.length === 0) return plantillasBase;
-    return parseadas;
+    const res = await fetch(`${API_URL}/prompts`);
+    if (!res.ok) throw new Error('Error al cargar prompts');
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) return plantillasBase;
+    return data;
   } catch {
     return plantillasBase;
   }
 }
 
-export function guardarPlantillas(lista) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
-  } catch (err) {
-    console.error('No se pudieron guardar las plantillas:', err);
+export async function crearPrompt(prompt) {
+  const token = localStorage.getItem('uvie_token');
+  const res = await fetch(`${API_URL}/prompts`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(prompt)
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || 'No se pudo crear el prompt');
   }
+  return res.json();
 }
 
-export function restaurarPlantillasBase() {
-  localStorage.removeItem(STORAGE_KEY);
-  return plantillasBase;
+export async function actualizarPrompt(id, prompt) {
+  const token = localStorage.getItem('uvie_token');
+  const res = await fetch(`${API_URL}/prompts/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(prompt)
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || 'No se pudo actualizar el prompt');
+  }
+  return res.json();
+}
+
+export async function eliminarPrompt(id) {
+  const token = localStorage.getItem('uvie_token');
+  const res = await fetch(`${API_URL}/prompts/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || 'No se pudo eliminar el prompt');
+  }
+  return res.json();
 }

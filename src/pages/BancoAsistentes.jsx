@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { obtenerPlantillas } from '../data/promptStore';
 import { proveedoresIA } from '../data/roles';
 
@@ -151,21 +151,29 @@ function EditorBloques({ bloquesIniciales, onChange }) {
 
 export default function BancoAsistentes() {
   const [filtro, setFiltro] = useState('Todas');
-
-  const plantillasAsistentes = useMemo(
-    () => obtenerPlantillas().filter((p) => p.area === 'asistentes'),
-    []
-  );
-
-  const [textosFinales, setTextosFinales] = useState(() =>
-    Object.fromEntries(plantillasAsistentes.map((p) => [p.id, p.texto]))
-  );
+  const [plantillas, setPlantillas] = useState([]);
+  const [textosFinales, setTextosFinales] = useState({});
   const [copiado, setCopiado] = useState(null);
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    const cargar = async () => {
+      setCargando(true);
+      const todas = await obtenerPlantillas();
+      const asistentes = todas.filter((p) => p.area === 'asistentes');
+      setPlantillas(asistentes);
+      setTextosFinales(
+        Object.fromEntries(asistentes.map((p) => [p.id, p.texto]))
+      );
+      setCargando(false);
+    };
+    cargar();
+  }, []);
 
   const categorias = useMemo(() => {
-    const cats = [...new Set(plantillasAsistentes.map((p) => p.categoria))];
+    const cats = [...new Set(plantillas.map((p) => p.categoria).filter(Boolean))];
     return ['Todas', ...cats.sort((a, b) => a.localeCompare(b))];
-  }, [plantillasAsistentes]);
+  }, [plantillas]);
 
   const actualizarTexto = (id, textoPlano) => {
     setTextosFinales((prev) => ({ ...prev, [id]: textoPlano }));
@@ -194,11 +202,15 @@ export default function BancoAsistentes() {
 
   const plantillasFiltradas =
     filtro === 'Todas'
-      ? plantillasAsistentes
-      : plantillasAsistentes.filter((p) => p.categoria === filtro);
+      ? plantillas
+      : plantillas.filter((p) => p.categoria === filtro);
 
   const iasConPrompt = proveedoresIA.filter((ia) => ia.enviaPrompt);
   const iasSinPrompt = proveedoresIA.filter((ia) => !ia.enviaPrompt);
+
+  if (cargando) {
+    return <p className="p-8 text-center text-gray-400">Cargando prompts...</p>;
+  }
 
   return (
     <section className="py-16">

@@ -1,8 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import {
   obtenerPlantillas,
-  guardarPlantillas,
-  restaurarPlantillasBase
+  crearPrompt,
+  actualizarPrompt,
+  eliminarPrompt
 } from '../data/promptStore';
 
 const ESTADO_INICIAL = {
@@ -21,15 +22,19 @@ export default function AdminPrompts() {
   const [editando, setEditando] = useState(null);
   const [formData, setFormData] = useState(ESTADO_INICIAL);
   const [preview, setPreview] = useState(null);
+  const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+
+  const cargar = async () => {
+    setCargando(true);
+    const data = await obtenerPlantillas();
+    setPlantillas(data);
+    setCargando(false);
+  };
 
   useEffect(() => {
-    setPlantillas(obtenerPlantillas());
+    cargar();
   }, []);
-
-  const actualizarLista = (nuevaLista) => {
-    setPlantillas(nuevaLista);
-    guardarPlantillas(nuevaLista);
-  };
 
   const categorias = useMemo(() => {
     return [...new Set(plantillas.map((p) => p.categoria).filter(Boolean))].sort();
@@ -70,14 +75,19 @@ export default function AdminPrompts() {
     setModalAbierto(true);
   };
 
-  const handleEliminar = (id) => {
+  const handleEliminar = async (id) => {
     if (!window.confirm('¿Eliminar esta plantilla de prompt?')) return;
-    const nueva = plantillas.filter((p) => p.id !== id);
-    actualizarLista(nueva);
+    try {
+      await eliminarPrompt(id);
+      await cargar();
+    } catch (err) {
+      alert(err.message);
+    }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setGuardando(true);
 
     const base = {
       area: formData.area,
@@ -86,40 +96,29 @@ export default function AdminPrompts() {
       texto: formData.texto.trim()
     };
 
-    if (editando) {
-      const nueva = plantillas.map((p) =>
-        p.id === editando ? { ...p, ...base } : p
-      );
-      actualizarLista(nueva);
-    } else {
-      const slug = base.titulo
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, '');
+    try {
+      if (editando) {
+        await actualizarPrompt(editando, base);
+      } else {
+        const slug = base.titulo
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '');
 
-      const nuevoId = `${formData.area === 'asistentes' ? 'asis' : 'prof'}-${slug || Date.now()}`;
-      const nueva = [
-        ...plantillas,
-        {
-          id: nuevoId,
-          ...(formData.area === 'asistentes' ? { area: 'asistentes' } : {}),
-          ...base
-        }
-      ];
-      actualizarLista(nueva);
+        const nuevoId = `${formData.area === 'asistentes' ? 'asis' : 'prof'}-${slug || Date.now()}`;
+        await crearPrompt({ id: nuevoId, ...base });
+      }
+      setModalAbierto(false);
+      setEditando(null);
+      setFormData(ESTADO_INICIAL);
+      await cargar();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setGuardando(false);
     }
-
-    setModalAbierto(false);
-    setEditando(null);
-    setFormData(ESTADO_INICIAL);
-  };
-
-  const handleRestaurar = () => {
-    if (!window.confirm('¿Restaurar todas las plantillas originales? Se perderán tus cambios locales.')) return;
-    const base = restaurarPlantillasBase();
-    setPlantillas(base);
   };
 
   return (
@@ -132,23 +131,15 @@ export default function AdminPrompts() {
           </p>
         </div>
 
-        <div className="flex gap-2">
-          <button
-            onClick={handleRestaurar}
-            className="px-4 py-2.5 rounded-xl text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 transition"
-          >
-            Restaurar base
-          </button>
-          <button
-            onClick={() => abrirModal()}
-            className="flex items-center gap-2 bg-buap-azul-oscuro text-white px-6 py-3 rounded-xl font-bold hover:bg-buap-azul-claro transition-all shadow-md"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-            </svg>
-            Nuevo Prompt
-          </button>
-        </div>
+        <button
+          onClick={() => abrirModal()}
+          className="flex items-center gap-2 bg-buap-azul-oscuro text-white px-6 py-3 rounded-xl font-bold hover:bg-buap-azul-claro transition-all shadow-md"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Nuevo Prompt
+        </button>
       </div>
 
       <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4">
@@ -172,7 +163,9 @@ export default function AdminPrompts() {
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        {filtradas.length === 0 ? (
+        {cargando ? (
+          <div className="p-12 text-center text-gray-400">Cargando prompts...</div>
+        ) : filtradas.length === 0 ? (
           <div className="p-12 text-center text-gray-400">
             No se encontraron plantillas con esos filtros.
           </div>
@@ -352,9 +345,10 @@ export default function AdminPrompts() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl font-bold text-white bg-buap-azul-oscuro hover:bg-buap-azul-claro transition shadow-md"
+                  disabled={guardando}
+                  className="px-6 py-2.5 rounded-xl font-bold text-white bg-buap-azul-oscuro hover:bg-buap-azul-claro transition shadow-md disabled:opacity-60"
                 >
-                  {editando ? 'Guardar cambios' : 'Crear prompt'}
+                  {guardando ? 'Guardando...' : editando ? 'Guardar cambios' : 'Crear prompt'}
                 </button>
               </div>
             </form>

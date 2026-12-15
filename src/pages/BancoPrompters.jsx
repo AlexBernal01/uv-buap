@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { obtenerPlantillas } from '../data/promptStore';
 import { proveedoresIA } from '../data/roles';
 
@@ -37,11 +37,9 @@ function EditorBloques({ bloquesIniciales, onChange }) {
       setInputActivo(null);
       return;
     }
-
     const nuevosBloques = bloques.map((b) =>
       b.id === id ? { ...b, valorActual: valorTemp, editado: true } : b
     );
-
     setBloques(nuevosBloques);
     setInputActivo(null);
     setValorTemp('');
@@ -124,20 +122,29 @@ function EditorBloques({ bloquesIniciales, onChange }) {
 
 export default function BancoPrompters() {
   const [filtro, setFiltro] = useState('Todas');
+  const [plantillas, setPlantillas] = useState([]);
+  const [textosFinales, setTextosFinales] = useState({});
+  const [copiado, setCopiado] = useState(null);
+  const [cargando, setCargando] = useState(true);
 
-  const plantillasProfesores = useMemo(() => {
-    return obtenerPlantillas().filter((p) => p.area !== 'asistentes');
+  useEffect(() => {
+    const cargar = async () => {
+      setCargando(true);
+      const todas = await obtenerPlantillas();
+      const profesores = todas.filter((p) => p.area !== 'asistentes');
+      setPlantillas(profesores);
+      setTextosFinales(
+        Object.fromEntries(profesores.map((p) => [p.id, p.texto]))
+      );
+      setCargando(false);
+    };
+    cargar();
   }, []);
 
-  const [textosFinales, setTextosFinales] = useState(() =>
-    Object.fromEntries(plantillasProfesores.map((p) => [p.id, p.texto]))
-  );
-  const [copiado, setCopiado] = useState(null);
-
   const categorias = useMemo(() => {
-    const cats = [...new Set(plantillasProfesores.map((p) => p.categoria))];
+    const cats = [...new Set(plantillas.map((p) => p.categoria).filter(Boolean))];
     return ['Todas', ...cats.sort((a, b) => a.localeCompare(b))];
-  }, [plantillasProfesores]);
+  }, [plantillas]);
 
   const actualizarTexto = (id, textoPlano) => {
     setTextosFinales((prev) => ({ ...prev, [id]: textoPlano }));
@@ -166,11 +173,15 @@ export default function BancoPrompters() {
 
   const plantillasFiltradas =
     filtro === 'Todas'
-      ? plantillasProfesores
-      : plantillasProfesores.filter((p) => p.categoria === filtro);
+      ? plantillas
+      : plantillas.filter((p) => p.categoria === filtro);
 
   const iasConPrompt = proveedoresIA.filter((ia) => ia.enviaPrompt);
   const iasSinPrompt = proveedoresIA.filter((ia) => !ia.enviaPrompt);
+
+  if (cargando) {
+    return <p className="p-8 text-center text-gray-400">Cargando prompts...</p>;
+  }
 
   return (
     <section className="py-16">
