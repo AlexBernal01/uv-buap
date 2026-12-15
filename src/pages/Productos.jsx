@@ -28,10 +28,10 @@ export default function Productos() {
 
   return (
     <section className="py-16 bg-gray-50 min-h-screen">
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-4xl mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="font-display text-4xl font-bold text-buap-azul-oscuro mb-2">
-            Instituciones Aliadas
+            Productos 
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
             Explora las instituciones vinculadas a la UVIE y visita su sitio oficial.
@@ -56,7 +56,7 @@ export default function Productos() {
                     <img
                       src={producto.imagen_url}
                       alt={producto.nombre}
-                      className="w-full h-full object-contain p-3"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm font-medium bg-gray-50">
