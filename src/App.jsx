@@ -6,7 +6,6 @@ import Home from './pages/Home';
 import DevZone from './pages/DevZone';
 import Pilares from './pages/Pilares';
 import Productos from './pages/Productos';
-import ProductoDetalle from './pages/ProductoDetalle';
 import Noticias from './pages/Noticias';
 import Cursos from './pages/Cursos';
 import BancoPrompters from './pages/BancoPrompters';
@@ -16,6 +15,7 @@ import SobreNosotros from './pages/SobreNosotros';
 import Login from './pages/Login';
 import AdminCursos from './pages/AdminCursos';
 import AdminProductos from './pages/AdminProductos';
+import AdminPrompts from './pages/AdminPrompts';
 import AdminDevZone from './pages/AdminDevZone';
 import AdminRoute from './components/AdminRoute';
 
@@ -28,28 +28,26 @@ function RegistrarVisitas() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pagina: location.pathname })
     }).catch(err => console.log('Error al registrar visita:', err));
-    
   }, [location.pathname]);
 
-  return null; 
+  return null;
 }
 
 function App() {
   return (
     <BrowserRouter>
-      <RegistrarVisitas /> 
-      
+      <RegistrarVisitas />
+
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/pilares" element={<Pilares />} />
           <Route path="/productos" element={<Productos />} />
-          <Route path="/productos/:id" element={<ProductoDetalle />} />
           <Route path="/noticias" element={<Noticias />} />
           <Route path="/cursos" element={<Cursos />} />
-          <Route path="/sobre-nosotros" element={<SobreNosotros/>} />
+          <Route path="/sobre-nosotros" element={<SobreNosotros />} />
           <Route path="/banco-prompters" element={<BancoPrompters />} />
-          <Route path="banco-asistentes" element={<BancoAsistentes/>} />
+          <Route path="/banco-asistentes" element={<BancoAsistentes />} />
           <Route path="/dev" element={<DevZone />} />
         </Route>
 
@@ -59,11 +57,12 @@ function App() {
           <Route element={<AdminLayout />}>
             <Route path="/admin/cursos" element={<AdminCursos />} />
             <Route path="/admin/productos" element={<AdminProductos />} />
+            <Route path="/admin/prompts" element={<AdminPrompts />} />
             <Route path="/admin/devzone" element={<AdminDevZone />} />
           </Route>
         </Route>
       </Routes>
-      
+
       <Chatbot />
     </BrowserRouter>
   );

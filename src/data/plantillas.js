@@ -456,9 +456,8 @@ Incluye: fecha de recepción, número de oficio o documento recibido, remitente 
 Define los campos (número de registro, fecha de recepción o envío, tipo de documento, nombre y sector del remitente o destinatario, facultad o dependencia, asunto, área responsable, fecha de turno, fecha límite de respuesta, estado y observaciones). Entrega la plantilla lista para capturar y una breve indicación de cómo identificar los documentos con plazo vencido.`
   },
 
-  // ============================================================
   // APOYO ADMINISTRATIVO
-  // ============================================================
+
 
   {
     id: 'asis-admin-agenda',

@@ -11,49 +11,49 @@ export default function AdminLayout() {
   };
 
   const menuItems = [
-    { 
-      name: 'Cursos', 
-      path: '/admin/cursos', 
+    {
+      name: 'Cursos',
+      path: '/admin/cursos',
       icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
     },
-    { 
-      name: 'Productos', 
-      path: '/admin/productos', 
+    {
+      name: 'Productos',
+      path: '/admin/productos',
       icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
     },
-    { 
-      name: 'Dev Zone', 
-      path: '/admin/devzone', 
+    {
+      name: 'Prompts',
+      path: '/admin/prompts',
+      icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+    },
+    {
+      name: 'Dev Zone',
+      path: '/admin/devzone',
       icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
     },
-    
-    { 
-      name: 'Sitio Público', 
-      path: '/', 
+    {
+      name: 'Sitio Público',
+      path: '/',
       icon: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
-    },
+    }
   ];
 
   return (
     <div className="min-h-screen flex bg-gray-50 font-sans">
-      
       <aside className="w-72 bg-buap-azul-oscuro text-white flex flex-col shadow-2xl z-20 sticky top-0 h-screen">
-        
- 
         <div className="p-6 border-b border-white/10 flex items-center gap-4 bg-black/10">
           <div className="p-1.5 rounded-lg shadow-sm">
             <img src="/LU.png" alt="UVIE" className="h-8 w-auto object-contain" />
           </div>
           <div>
             <h2 className="font-display font-bold text-xl leading-tight tracking-wide">UVIE</h2>
-            <p className="text-[10px] text-buap-azul-claro uppercase tracking-widest font-semibold mt-1">Panel de adaministrador</p>
+            <p className="text-[10px] text-buap-azul-claro uppercase tracking-widest font-semibold mt-1">Panel de administrador</p>
           </div>
         </div>
 
-
         <nav className="flex-1 py-8 px-4 space-y-1 overflow-y-auto">
           <p className="px-4 text-xs font-bold text-white/40 uppercase tracking-wider mb-4">Menú Principal</p>
-          
+
           {menuItems.map((item) => {
             const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path));
             return (
@@ -61,16 +61,12 @@ export default function AdminLayout() {
                 key={item.name}
                 to={item.path}
                 className={`relative flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group ${
-                  isActive 
-                    ? 'bg-white/10 text-white font-bold shadow-inner' 
-                    : 'text-white/70 hover:bg-white/5 hover:text-white'
+                  isActive ? 'bg-white/10 text-white font-bold shadow-inner' : 'text-white/70 hover:bg-white/5 hover:text-white'
                 }`}
               >
-          
                 {isActive && (
                   <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-buap-azul-claro rounded-r-full"></div>
                 )}
-                
                 <span className={`${isActive ? 'text-buap-azul-claro' : 'text-white/50 group-hover:text-white/80'} transition-colors`}>
                   {item.icon}
                 </span>
@@ -80,10 +76,8 @@ export default function AdminLayout() {
           })}
         </nav>
 
- 
         <div className="p-4 border-t border-white/10 bg-black/10 space-y-2">
-          
-          <button 
+          <button
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-300 hover:bg-red-500/20 hover:text-red-100 transition-colors text-sm font-semibold"
           >
@@ -108,7 +102,6 @@ export default function AdminLayout() {
           </div>
         </header>
 
-      
         <div className="flex-1">
           <Outlet />
         </div>

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { plantillasBase } from '../data/plantillas';
+import { obtenerPlantillas } from '../data/promptStore';
 import { proveedoresIA } from '../data/roles';
 
 const parsearTexto = (texto) => {
@@ -11,7 +11,7 @@ const parsearTexto = (texto) => {
       esVariable,
       etiquetaOriginal: esVariable ? parte.replace(/^\[|\]$/g, '') : null,
       valorActual: esVariable ? '' : parte,
-      editado: false,
+      editado: false
     };
   });
 };
@@ -34,7 +34,7 @@ function EditorBloques({ bloquesIniciales, onChange }) {
 
   const guardarVariable = (id, valorForzado = null) => {
     const valorFinal = valorForzado !== null ? valorForzado : valorTemp;
-    
+
     if (valorFinal.trim() === '') {
       setInputActivo(null);
       return;
@@ -67,7 +67,10 @@ function EditorBloques({ bloquesIniciales, onChange }) {
           );
         }
 
-        if (inputActivo === bloque.id && bloque.etiquetaOriginal.toUpperCase().includes('ROL')) {
+        if (
+          inputActivo === bloque.id &&
+          bloque.etiquetaOriginal.toUpperCase().includes('ROL')
+        ) {
           return (
             <select
               key={bloque.id}
@@ -80,7 +83,9 @@ function EditorBloques({ bloquesIniciales, onChange }) {
               onBlur={() => setInputActivo(null)}
               className="inline-block bg-white border-2 border-buap-azul-claro rounded px-2 py-0.5 text-sm text-buap-azul-oscuro focus:outline-none mx-1 shadow-sm font-semibold cursor-pointer"
             >
-              <option value="" disabled>Selecciona un rol</option>
+              <option value="" disabled>
+                Selecciona un rol
+              </option>
               <option value="Administrativo">Administrativo</option>
               <option value="Personal">Personal</option>
             </select>
@@ -148,7 +153,7 @@ export default function BancoAsistentes() {
   const [filtro, setFiltro] = useState('Todas');
 
   const plantillasAsistentes = useMemo(
-    () => plantillasBase.filter((p) => p.area === 'asistentes'),
+    () => obtenerPlantillas().filter((p) => p.area === 'asistentes'),
     []
   );
 
@@ -226,10 +231,7 @@ export default function BancoAsistentes() {
             const esCopiado = copiado === p.id;
 
             return (
-              <div
-                key={p.id}
-                className="bg-white p-5 rounded-xl shadow-sm border border-gray-200"
-              >
+              <div key={p.id} className="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
                 <div className="flex items-start justify-between mb-4 border-b border-gray-100 pb-3">
                   <div>
                     <span className="text-xs uppercase tracking-wide text-buap-azul-claro font-semibold block mb-1">
@@ -284,7 +286,9 @@ export default function BancoAsistentes() {
                         </button>
                       ))}
                     </div>
+
                     <div className="h-5 w-px bg-gray-300 mx-1"></div>
+
                     <span className="text-xs text-gray-400 font-semibold mr-1">
                       Abrir sin Prompt en:
                     </span>
