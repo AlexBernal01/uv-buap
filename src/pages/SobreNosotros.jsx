@@ -10,22 +10,16 @@ export default function SobreNosotros() {
           <h1 className="font-display text-4xl md:text-5xl font-bold text-buap-azul-oscuro mb-4">
             Unidad de Vinculación en Inteligencia Estratégica (UVIE)
           </h1>
-          <p className="text-xl text-buap-azul-claro font-semibold mb-6">
-            Acelerando la transformación digital en la Facultad de Administración
-          </p>
           <div className="inline-block bg-white px-6 py-3 rounded-xl shadow-sm border border-gray-100">
             <p className="text-sm text-gray-600 font-medium">
-              <span className="font-bold text-buap-azul-oscuro">Institución:</span> Benemérita Universidad Autónoma de Puebla
+              <span className="font-bold text-buap-azul-oscuro">Facultad de Administración</span>
             </p>
             <p className="text-sm text-gray-600 mt-1">
               <span className="font-bold text-buap-azul-oscuro">Responsables:</span> M. C. María del Carmen Santiago Díaz y M. C. Ana Claudia Zenteno Vázquez
             </p>
           </div>
         </div>
-
-        {/* Misión y Visión */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Misión */}
           <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 border-t-4 border-t-buap-azul-oscuro">
             <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro mb-4 flex items-center gap-2">
               <svg className="w-6 h-6 text-buap-azul-claro" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="Mục tiêu... (icono)"></path></svg>
@@ -36,10 +30,9 @@ export default function SobreNosotros() {
             </p>
           </div>
 
-          {/* Visión */}
+
           <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 border-t-4 border-t-buap-azul-claro">
             <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro mb-4 flex items-center gap-2">
-              <svg className="w-6 h-6 text-buap-azul-claro" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
               Visión
             </h2>
             <p className="text-gray-600 leading-relaxed">
@@ -58,19 +51,11 @@ export default function SobreNosotros() {
               "La credibilidad del proyecto no vendrá de la amplitud de funciones, sino de la capacidad de entregar resultados concretos, visibles y medibles."
             </blockquote>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
-                <h3 className="font-bold text-buap-azul-oscuro mb-2">El Enfoque</h3>
-                <p className="text-sm text-gray-600">12 meses con resultados palpables y reportes trimestrales.</p>
-              </div>
-              <div>
-                <h3 className="font-bold text-buap-azul-oscuro mb-2">El Motor</h3>
-                <p className="text-sm text-gray-600">Unidad operada por docentes de la Facultad, apoyadas por una red estratégica.</p>
-              </div>
             </div>
           </div>
         </div>
 
-        {/* Estructura Operativa */}
+    
         <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
           <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro mb-6 border-b border-gray-100 pb-2">
             Estructura Operativa
