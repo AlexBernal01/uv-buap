@@ -55,13 +55,15 @@ export default function Home() {
                   <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro">
                     Pilares Estratégicos
                   </h2>
-                  
+                  <Link to="/pilares" className="text-sm font-semibold text-buap-azul-claro hover:underline">
+                    Ver detalle →
+                  </Link>
                 </div>
 
                 {loadingPilares ? (
                   <p className="text-gray-400 text-sm">Cargando pilares...</p>
                 ) : (
-                  <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 animate-card-in">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
                     {pilares.map((pilar, index) => {
                       let colStart = "";
                       if (pilares.length === 5) {
