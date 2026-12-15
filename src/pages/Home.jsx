@@ -43,7 +43,7 @@ export default function Home() {
     <>
       <Hero />
 
-      <section className="py-12 bg-gray-50 min-h-screen">
+      <section className="py-12 bg-gray-50 min-h-screen animate-slide-in-right">
         <div className="max-w-7xl mx-auto px-4">
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -61,7 +61,7 @@ export default function Home() {
                 {loadingPilares ? (
                   <p className="text-gray-400 text-sm">Cargando pilares...</p>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+                  <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 animate-card-in">
                     {pilares.map((pilar, index) => {
                       let colStart = "";
                       if (pilares.length === 5) {
@@ -90,7 +90,7 @@ export default function Home() {
                 )}
               </div>
 
-              <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+              <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 animate-card-in">
                 <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-2">
                   <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro">
                     Cursos Destacados
@@ -141,10 +141,10 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+              <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 animate-card-in">
                 <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-2">
                   <h2 className="font-display text-2xl font-bold text-buap-azul-oscuro">
-                    Instituciones Aliadas
+                    Productos
                   </h2>
                   <Link to="/productos" className="text-sm font-semibold text-buap-azul-claro hover:underline">
                     Ver todas →
