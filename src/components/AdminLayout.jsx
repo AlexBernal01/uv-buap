@@ -36,21 +36,21 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen flex bg-gray-50 font-sans">
-      {/* SIDEBAR */}
+      
       <aside className="w-72 bg-buap-azul-oscuro text-white flex flex-col shadow-2xl z-20 sticky top-0 h-screen">
         
-        {/* Logo y Título */}
+ 
         <div className="p-6 border-b border-white/10 flex items-center gap-4 bg-black/10">
           <div className="p-1.5 rounded-lg shadow-sm">
             <img src="/LU.png" alt="UVIE" className="h-8 w-auto object-contain" />
           </div>
           <div>
             <h2 className="font-display font-bold text-xl leading-tight tracking-wide">UVIE</h2>
-            <p className="text-[10px] text-buap-azul-claro uppercase tracking-widest font-semibold mt-1">Admin Panel</p>
+            <p className="text-[10px] text-buap-azul-claro uppercase tracking-widest font-semibold mt-1">Panel de adaministrador</p>
           </div>
         </div>
 
-        {/* Menú de Navegación */}
+
         <nav className="flex-1 py-8 px-4 space-y-1 overflow-y-auto">
           <p className="px-4 text-xs font-bold text-white/40 uppercase tracking-wider mb-4">Menú Principal</p>
           
@@ -66,7 +66,7 @@ export default function AdminLayout() {
                     : 'text-white/70 hover:bg-white/5 hover:text-white'
                 }`}
               >
-                {/* Indicador de barra lateral para el activo */}
+          
                 {isActive && (
                   <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-buap-azul-claro rounded-r-full"></div>
                 )}
@@ -80,12 +80,8 @@ export default function AdminLayout() {
           })}
         </nav>
 
-        {/* Footer del Sidebar */}
+ 
         <div className="p-4 border-t border-white/10 bg-black/10 space-y-2">
-          <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-white/70 hover:bg-white/10 hover:text-white transition-colors text-sm font-medium">
-            <svg className="w-5 h-5 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-            Configuración
-          </button>
           
           <button 
             onClick={handleLogout}
@@ -97,9 +93,7 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      {/* ÁREA DE CONTENIDO PRINCIPAL */}
       <main className="flex-1 h-screen overflow-y-auto flex flex-col relative">
-        {/* Topbar */}
         <header className="bg-white/80 backdrop-blur-md border-b border-gray-200 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-2 text-sm text-gray-500">
             <span className="font-semibold text-buap-azul-oscuro">Panel de Administración</span>
@@ -107,17 +101,14 @@ export default function AdminLayout() {
             <span className="capitalize">{location.pathname.replace('/admin/', '') || 'Inicio'}</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs bg-green-100 text-green-700 font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
-              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+            <span className="text-xs bg-blue-100 text-blue-700 font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+              <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
               Sistema conectado
             </span>
-            <div className="w-8 h-8 bg-buap-azul-oscuro text-white rounded-full flex items-center justify-center font-bold text-sm shadow-md">
-              A
-            </div>
           </div>
         </header>
 
-        {/* Aquí se renderizan las páginas */}
+      
         <div className="flex-1">
           <Outlet />
         </div>
