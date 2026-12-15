@@ -12,7 +12,7 @@ export default function SobreNosotros() {
           </h1>
           <div className="inline-block bg-white px-6 py-3 rounded-xl shadow-sm border border-gray-100">
             <p className="text-sm text-gray-600 font-medium">
-              <span className="font-bold text-buap-azul-oscuro">Facultad de Administración</span>
+              <span className="font-bold text-buap-azul-oscuro">Desarrollado por:</span> Facultad de Administración
             </p>
             <p className="text-sm text-gray-600 mt-1">
               <span className="font-bold text-buap-azul-oscuro">Responsables:</span> M. C. María del Carmen Santiago Díaz y M. C. Ana Claudia Zenteno Vázquez
