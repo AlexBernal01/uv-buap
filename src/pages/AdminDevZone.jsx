@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 
-function useContadorAnimado(valorFinal, duracion = 900) {
+function useContadorAnimado(valorFinal, duracion = 700) {
   const [valor, setValor] = useState(0);
 
   useEffect(() => {
@@ -31,178 +31,207 @@ export default function AdminDevZone() {
 
   useEffect(() => {
     setMounted(true);
+
     const fetchStats = async () => {
       try {
         const res = await fetch(`${import.meta.env.VITE_API_URL}/visitas/stats`);
-        if (!res.ok) throw new Error('Error al obtener estadísticas');
+        if (!res.ok) throw new Error('No se pudieron obtener las estadísticas');
         const data = await res.json();
         setStats(data);
+        setError(null);
       } catch (err) {
         setError(err.message);
       } finally {
         setCargando(false);
       }
     };
+
     fetchStats();
+    const intervalo = setInterval(fetchStats, 15000);
+    return () => clearInterval(intervalo);
   }, []);
 
   const totalAnimado = useContadorAnimado(stats?.total ?? 0);
   const hoyAnimado = useContadorAnimado(stats?.hoy ?? 0);
 
-  const maxVisitas = useMemo(() => {
-    if (!stats?.porPagina?.length) return 1;
-    return Math.max(...stats.porPagina.map((item) => item.visitas), 1);
+  const { maxVisitas, porcentajeHoy, totalRutas } = useMemo(() => {
+    const lista = stats?.porPagina ?? [];
+    const max = lista.length ? Math.max(...lista.map((i) => i.visitas), 1) : 1;
+    const total = stats?.total ?? 0;
+    const hoy = stats?.hoy ?? 0;
+    const pct = total > 0 ? Math.min(Math.round((hoy / total) * 100), 100) : 0;
+    return {
+      maxVisitas: max,
+      porcentajeHoy: pct,
+      totalRutas: lista.length
+    };
   }, [stats]);
+
+  const radio = 52;
+  const circunferencia = 2 * Math.PI * radio;
+  const dashOffset = circunferencia - (porcentajeHoy / 100) * circunferencia;
 
   if (cargando) {
     return (
-      <div className="p-12 max-w-6xl mx-auto">
-        <div className="animate-pulse space-y-4">
-          <div className="h-7 w-56 bg-gray-200 rounded" />
-          <div className="h-4 w-72 bg-gray-100 rounded" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6">
-            <div className="h-28 bg-white rounded-xl border border-gray-100" />
-            <div className="h-28 bg-white rounded-xl border border-gray-100" />
-          </div>
-          <div className="h-64 bg-white rounded-xl border border-gray-100" />
-        </div>
+      <div className="p-8 lg:p-12 max-w-6xl mx-auto">
+        <p className="text-sm text-gray-400">Cargando métricas...</p>
       </div>
     );
   }
 
   return (
     <div className="p-8 lg:p-12 max-w-6xl mx-auto">
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-gray-200 pb-5">
-        <div>
-          <h1 className="text-2xl font-bold text-buap-azul-oscuro">
-            Dev Zone · Tráfico
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Estadísticas de visitas registradas en la plataforma.
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-full">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          Datos en tiempo real
-        </span>
+      <div className="mb-8 border-b border-gray-200 pb-4">
+        <h1 className="text-2xl font-bold text-buap-azul-oscuro">
+          Métricas de tráfico
+        </h1>
+        <p className="text-sm text-gray-500 mt-1">
+          Resumen de accesos registrados en la plataforma.
+        </p>
       </div>
 
       {error && (
-        <div className="bg-red-50 text-red-700 p-4 rounded-xl mb-6 border-l-4 border-red-500 text-sm">
+        <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-6 border-l-4 border-red-500 text-sm">
           Error de conexión: {error}.
         </div>
       )}
 
       {stats && (
-        <div className="space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="relative overflow-hidden bg-white rounded-2xl border border-gray-200 shadow-sm p-6 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-              <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-buap-azul-claro/10" />
-              <div className="relative">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                    Visitas totales
-                  </p>
-                  <span className="w-8 h-8 rounded-lg bg-buap-azul-oscuro/5 text-buap-azul-oscuro flex items-center justify-center">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                  </span>
-                </div>
-                <p className="text-4xl font-extrabold text-buap-azul-oscuro mt-3 tabular-nums">
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-white rounded-xl border border-gray-200 p-5">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                  Visitas totales
+                </p>
+                <p className="text-3xl font-bold text-buap-azul-oscuro mt-2 tabular-nums">
                   {totalAnimado.toLocaleString('es-MX')}
                 </p>
-                <p className="text-xs text-gray-400 mt-2">
-                  Acumulado histórico
+              </div>
+
+              <div className="bg-white rounded-xl border border-gray-200 p-5">
+                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                  Visitas hoy
                 </p>
+                <p className="text-3xl font-bold text-buap-azul-oscuro mt-2 tabular-nums">
+                  {hoyAnimado.toLocaleString('es-MX')}
+                </p>
+              </div>
+
+              <div className="sm:col-span-2 bg-white rounded-xl border border-gray-200 p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    Peso de las visitas de hoy sobre el total
+                  </p>
+                  <span className="text-xs font-mono text-gray-500">
+                    {stats.hoy} / {stats.total}
+                  </span>
+                </div>
+
+                <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-buap-azul-oscuro rounded-full transition-all duration-700 ease-out"
+                    style={{ width: mounted ? `${porcentajeHoy}%` : '0%' }}
+                  />
+                </div>
+
+                <div className="flex justify-between mt-2 text-xs text-gray-400">
+                  <span>0%</span>
+                  <span className="font-semibold text-buap-azul-oscuro">
+                    {porcentajeHoy}% del total acumulado
+                  </span>
+                  <span>100%</span>
+                </div>
               </div>
             </div>
 
-            <div className="relative overflow-hidden bg-white rounded-2xl border border-gray-200 shadow-sm p-6 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5">
-              <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-emerald-500/10" />
-              <div className="relative">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                    Visitas hoy
-                  </p>
-                  <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                    </svg>
+            <div className="bg-white rounded-xl border border-gray-200 p-5 flex flex-col items-center justify-center">
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide self-start">
+                Proporción diaria
+              </p>
+
+              <div className="relative w-36 h-36 my-4">
+                <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r={radio}
+                    fill="none"
+                    stroke="#f3f4f6"
+                    strokeWidth="10"
+                  />
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r={radio}
+                    fill="none"
+                    stroke="#0f2b46"
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    strokeDasharray={circunferencia}
+                    strokeDashoffset={mounted ? dashOffset : circunferencia}
+                    className="transition-all duration-700 ease-out"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-2xl font-bold text-buap-azul-oscuro tabular-nums">
+                    {porcentajeHoy}%
+                  </span>
+                  <span className="text-[10px] uppercase tracking-wider text-gray-400">
+                    Hoy
                   </span>
                 </div>
-                <p className="text-4xl font-extrabold text-buap-azul-oscuro mt-3 tabular-nums">
-                  {hoyAnimado.toLocaleString('es-MX')}
-                </p>
-                <p className="text-xs text-gray-400 mt-2">
-                  Registro del día actual
-                </p>
               </div>
+
+              <p className="text-xs text-gray-400 text-center">
+                Porcentaje calculado sobre el total de {stats.total.toLocaleString('es-MX')} visitas.
+              </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-            <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between">
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
               <div>
                 <h2 className="text-base font-bold text-buap-azul-oscuro">
-                  Páginas más visitadas
+                  Tráfico por página
                 </h2>
-                <p className="text-xs text-gray-400 mt-0.5">
-                  Distribución proporcional según el total de rutas registradas
+                <p className="text-xs text-gray-400">
+                  Comparativa directa entre rutas registradas.
                 </p>
               </div>
-              <span className="text-xs font-semibold text-gray-500 bg-gray-50 border border-gray-200 px-2.5 py-1 rounded-full">
-                {stats.porPagina.length} rutas
+              <span className="text-xs text-gray-500">
+                {totalRutas} {totalRutas === 1 ? 'ruta' : 'rutas'}
               </span>
             </div>
 
-            {stats.porPagina.length === 0 ? (
+            {totalRutas === 0 ? (
               <p className="p-8 text-sm text-gray-400 text-center">
                 Aún no hay visitas registradas.
               </p>
             ) : (
-              <div className="divide-y divide-gray-100">
+              <div className="p-6 space-y-4">
                 {stats.porPagina.map((item, index) => {
                   const porcentaje = Math.round((item.visitas / maxVisitas) * 100);
-                  const esTop = index === 0;
 
                   return (
-                    <div
-                      key={item.pagina + index}
-                      className="px-6 py-4 hover:bg-gray-50/70 transition-colors"
-                    >
-                      <div className="flex items-center justify-between gap-4 mb-2">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className={`w-6 h-6 shrink-0 rounded-md text-xs font-bold flex items-center justify-center ${
-                              esTop
-                                ? 'bg-buap-azul-oscuro text-white'
-                                : 'bg-gray-100 text-gray-600'
-                            }`}
-                          >
-                            {index + 1}
-                          </span>
-                          <span className="font-mono text-sm text-gray-700 truncate">
-                            {item.pagina}
-                          </span>
-                        </div>
+                    <div key={item.pagina + index} className="grid grid-cols-12 items-center gap-3">
+                      <span className="col-span-4 sm:col-span-3 font-mono text-xs sm:text-sm text-gray-700 truncate">
+                        {item.pagina}
+                      </span>
 
-                        <span className="text-sm font-bold text-buap-azul-oscuro shrink-0 tabular-nums">
-                          {item.visitas.toLocaleString('es-MX')}{' '}
-                          {item.visitas === 1 ? 'visita' : 'visitas'}
-                        </span>
-                      </div>
-
-                      <div className="ml-9 w-[calc(100%-2.25rem)] h-2 bg-gray-100 rounded-full overflow-hidden">
+                      <div className="col-span-6 sm:col-span-7 h-6 bg-gray-100 rounded overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-buap-azul-oscuro to-buap-azul-claro transition-all duration-700 ease-out"
+                          className="h-full bg-buap-azul-oscuro/85 rounded transition-all duration-700 ease-out"
                           style={{
                             width: mounted ? `${porcentaje}%` : '0%',
-                            transitionDelay: `${index * 60}ms`
+                            transitionDelay: `${index * 50}ms`
                           }}
                         />
                       </div>
+
+                      <span className="col-span-2 text-right text-xs sm:text-sm font-semibold text-buap-azul-oscuro tabular-nums">
+                        {item.visitas.toLocaleString('es-MX')}
+                      </span>
                     </div>
                   );
                 })}
