@@ -1,5 +1,3 @@
-import { plantillasBase } from './plantillas';
-
 const API_URL = import.meta.env.VITE_API_URL;
 
 export async function obtenerPlantillas() {
@@ -7,10 +5,10 @@ export async function obtenerPlantillas() {
     const res = await fetch(`${API_URL}/prompts`);
     if (!res.ok) throw new Error('Error al cargar prompts');
     const data = await res.json();
-    if (!Array.isArray(data) || data.length === 0) return plantillasBase;
-    return data;
-  } catch {
-    return plantillasBase;
+    return Array.isArray(data) ? data : [];
+  } catch (err) {
+    console.error('Error obteniendo prompts:', err);
+    return [];
   }
 }
 
