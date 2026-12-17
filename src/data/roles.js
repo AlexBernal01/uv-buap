@@ -14,7 +14,7 @@ export const proveedoresIA = [
   {
     id: 'claude',
     nombre: 'Claude',
-    enviaPrompt: true, // Sí acepta URL con prompt
+    enviaPrompt: true, 
     url: (prompt) => `https://claude.ai/new?q=${encodeURIComponent(prompt)}`,
     color: 'bg-[#D97757] hover:bg-[#c46445]', // Color oficial de Claude
     logo: '/logos/claude.png' // Asegúrate de tener este logo
@@ -22,7 +22,7 @@ export const proveedoresIA = [
   {
     id: 'chatgpt',
     nombre: 'Chat GPT',
-    enviaPrompt: false, // No acepta URL con prompt
+    enviaPrompt: false, 
     url: () => `https://chatgpt.com/`,
     color: 'bg-teal-600 hover:bg-teal-700',
     logo: '/logos/gpt.png'
@@ -30,7 +30,7 @@ export const proveedoresIA = [
   {
     id: 'gemini',
     nombre: 'Gemini',
-    enviaPrompt: false, // No acepta URL con prompt
+    enviaPrompt: false, 
     url: () => `https://gemini.google.com/app`,
     color: 'bg-blue-600 hover:bg-blue-700',
     logo: '/logos/gemini.jpg'

@@ -54,7 +54,7 @@ export default function Login() {
               <label className="block text-sm font-bold text-gray-700">Contraseña</label>
               <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
                 className="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-buap-azul-oscuro focus:border-buap-azul-oscuro transition-all"
-                placeholder="••••••••••••••••" />
+                placeholder="••••••••" />
             </div>
           </div>
           <button type="submit" className="w-full flex justify-center py-3 px-4 rounded-lg shadow-md text-sm font-bold text-white bg-buap-azul-oscuro hover:bg-buap-azul-claro transition-all duration-300">

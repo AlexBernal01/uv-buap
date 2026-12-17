@@ -5,14 +5,13 @@ import { body, validationResult } from 'express-validator';
 
 const router = express.Router();
 
-// Middleware para manejar los errores de express-validator
 const validarCampos = (req, res, next) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) return res.status(400).json({ errores: errors.array() });
     next();
 };
 
-// OBTENER TODOS LOS CURSOS
+
 router.get('/', async (req, res) => {
     try {
         const [rows] = await pool.query('SELECT * FROM cursos');
@@ -22,10 +21,9 @@ router.get('/', async (req, res) => {
     }
 });
 
-// CREAR UN NUEVO CURSO
 router.post('/', 
     verificarToken, 
-    // --- INICIO DE VALIDACIONES ---
+  
     body('titulo').trim().escape().notEmpty().withMessage('El título es obligatorio'),
     body('descripcion').trim().escape(),
     body('duracion').trim().escape(),
@@ -47,7 +45,7 @@ router.post('/',
     }
 );
 
-// ACTUALIZAR UN CURSO
+
 router.put('/:id', verificarToken, async (req, res) => {
     try {
         const { id } = req.params;
@@ -62,7 +60,7 @@ router.put('/:id', verificarToken, async (req, res) => {
     }
 });
 
-// ELIMINAR UN CURSO
+
 router.delete('/:id', verificarToken, async (req, res) => {
     try {
         await pool.query('DELETE FROM cursos WHERE id=?', [req.params.id]);

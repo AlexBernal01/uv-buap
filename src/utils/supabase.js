@@ -46,7 +46,7 @@ class QueryBuilder {
 
     async execute() {
         try {
-            // Si hay filtro por 'id', usamos la ruta de detalle
+         
             const idFilter = this.filters.find(f => f.field === 'id');
 
             let url;
@@ -67,12 +67,12 @@ class QueryBuilder {
 
             let data = await response.json();
 
-            // Si es un solo objeto (ruta de detalle)
+       
             if (idFilter && !Array.isArray(data)) {
                 return { data, error: null };
             }
 
-            // Si es un array, aplicamos orden y límite en el cliente
+         
             if (Array.isArray(data)) {
                 if (this.orderField) {
                     data = [...data].sort((a, b) => {
