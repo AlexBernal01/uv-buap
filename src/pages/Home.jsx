@@ -99,12 +99,12 @@ export default function Home() {
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   {cursos.slice(0, 4).map((curso) => {
                     const urlDestino = curso.link_curso && curso.link_curso.trim() !== '' ? curso.link_curso : null;
                     return (
                       <div key={curso.id} className="group bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col">
-                        <div className="relative h-24 sm:h-28 w-full overflow-hidden bg-gray-200">
+                        <div className="relative aspect-[16/9] w-full overflow-hidden bg-gray-200">
                           {curso.imagen_url ? (
                             <img
                               src={curso.imagen_url}
@@ -112,12 +112,14 @@ export default function Home() {
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs font-medium">Sin imagen</div>
+                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs font-medium">
+                              Sin imagen
+                            </div>
                           )}
                         </div>
                         <div className="p-3 flex flex-col flex-1 justify-between">
                           <div>
-                            <h3 className="font-semibold text-buap-azul-oscuro line-clamp-2 text-xs sm:text-sm leading-tight">
+                            <h3 className="font-semibold text-buap-azul-oscuro line-clamp-2 text-xs leading-tight">
                               {curso.titulo}
                             </h3>
                             <p className="text-[11px] text-gray-500 mt-1">
@@ -125,11 +127,16 @@ export default function Home() {
                             </p>
                           </div>
                           {urlDestino ? (
-                            <a href={urlDestino} target="_blank" rel="noopener noreferrer" className="inline-block mt-2 text-xs font-semibold text-buap-azul-claro hover:underline">
+                            <a
+                              href={urlDestino}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-block mt-2 text-[11px] font-semibold text-buap-azul-claro hover:underline"
+                            >
                               Ir al curso →
                             </a>
                           ) : (
-                            <span className="inline-block mt-2 text-xs font-semibold text-gray-400 cursor-not-allowed">
+                            <span className="inline-block mt-2 text-[11px] font-semibold text-gray-400 cursor-not-allowed">
                               Próximamente
                             </span>
                           )}
@@ -156,12 +163,21 @@ export default function Home() {
                     const urlDestino = producto.url && producto.url.trim() !== '' ? producto.url : null;
 
                     return (
-                      <div key={producto.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col border-t-4 border-t-buap-azul-oscuro">
+                      <div
+                        key={producto.id}
+                        className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col border-t-4 border-t-buap-azul-oscuro"
+                      >
                         <div className="relative h-44 sm:h-48 w-full bg-gray-100">
                           {producto.imagen_url ? (
-                            <img src={producto.imagen_url} alt={producto.nombre} className="w-full h-full object-cover" />
+                            <img
+                              src={producto.imagen_url}
+                              alt={producto.nombre}
+                              className="w-full h-full object-cover"
+                            />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm font-medium bg-gray-50">Sin logo</div>
+                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm font-medium bg-gray-50">
+                              Sin logo
+                            </div>
                           )}
                           {producto.categoria && (
                             <div className="absolute top-3 left-3">
@@ -180,7 +196,10 @@ export default function Home() {
                           {etiquetas.length > 0 && (
                             <div className="flex flex-wrap gap-1 mb-3">
                               {etiquetas.map((et, i) => (
-                                <span key={i} className="bg-gray-100 text-gray-600 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full">
+                                <span
+                                  key={i}
+                                  className="bg-gray-100 text-gray-600 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
+                                >
                                   {et}
                                 </span>
                               ))}
@@ -223,16 +242,30 @@ export default function Home() {
                 <div className="p-4 space-y-4 max-h-[400px] lg:max-h-[800px] overflow-y-auto">
                   {noticias.length > 0 ? (
                     noticias.map((noticia, idx) => (
-                      <a key={idx} href={noticia.enlace} target="_blank" rel="noopener noreferrer" className="flex gap-3 group border-b border-gray-50 pb-4 last:border-0 last:pb-0">
+                      <a
+                        key={idx}
+                        href={noticia.enlace}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex gap-3 group border-b border-gray-50 pb-4 last:border-0 last:pb-0"
+                      >
                         <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-lg overflow-hidden bg-gray-200 flex items-center justify-center">
                           {noticia.imagen ? (
-                            <img src={noticia.imagen} alt={noticia.titulo} className="w-full h-full object-cover group-hover:scale-110 transition duration-300" />
+                            <img
+                              src={noticia.imagen}
+                              alt={noticia.titulo}
+                              className="w-full h-full object-cover group-hover:scale-110 transition duration-300"
+                            />
                           ) : (
-                            <span className="text-[10px] text-gray-400 font-bold text-center px-1">Sin imagen</span>
+                            <span className="text-[10px] text-gray-400 font-bold text-center px-1">
+                              Sin imagen
+                            </span>
                           )}
                         </div>
                         <div className="min-w-0">
-                          <span className="text-[10px] text-blue-500 font-bold block mb-1 uppercase tracking-wider">{noticia.fecha}</span>
+                          <span className="text-[10px] text-blue-500 font-bold block mb-1 uppercase tracking-wider">
+                            {noticia.fecha}
+                          </span>
                           <h4 className="text-xs sm:text-sm font-bold text-gray-800 leading-tight line-clamp-3 group-hover:text-buap-azul-claro transition">
                             {noticia.titulo}
                           </h4>
@@ -240,7 +273,9 @@ export default function Home() {
                       </a>
                     ))
                   ) : (
-                    <p className="text-gray-400 text-sm">Cargando noticias o no hay disponibles.</p>
+                    <p className="text-gray-400 text-sm">
+                      Cargando noticias o no hay disponibles.
+                    </p>
                   )}
                 </div>
                 <div className="p-4 bg-gray-50 border-t border-gray-100 text-center">
