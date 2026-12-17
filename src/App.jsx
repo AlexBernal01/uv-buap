@@ -19,6 +19,16 @@ import AdminPrompts from './pages/AdminPrompts';
 import AdminDevZone from './pages/AdminDevZone';
 import AdminRoute from './components/AdminRoute';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
+
+  return null;
+}
+
 function RegistrarVisitas() {
   const location = useLocation();
 
@@ -27,7 +37,7 @@ function RegistrarVisitas() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pagina: location.pathname })
-    }).catch(err => console.log('Error al registrar visita:', err));
+    }).catch((err) => console.log('Error al registrar visita:', err));
   }, [location.pathname]);
 
   return null;
@@ -36,6 +46,7 @@ function RegistrarVisitas() {
 function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <RegistrarVisitas />
 
       <Routes>
