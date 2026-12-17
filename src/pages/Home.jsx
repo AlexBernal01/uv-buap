@@ -39,6 +39,11 @@ export default function Home() {
     cargarNoticias();
   }, []);
 
+  const scrollStyles = {
+    scrollbarWidth: 'thin',
+    scrollbarColor: '#1e3a5f #e5e7eb'
+  };
+
   return (
     <>
       <Hero />
@@ -47,6 +52,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
             <div className="lg:col-span-8 space-y-6 sm:space-y-8">
+              
               <div className="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-gray-100">
                 <div className="flex items-center justify-between mb-4 sm:mb-6 border-b border-gray-100 pb-2">
                   <h2 className="font-display text-xl sm:text-2xl font-bold text-buap-azul-oscuro">
@@ -99,12 +105,15 @@ export default function Home() {
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                  {cursos.slice(0, 4).map((curso) => {
+                <div className="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth" style={scrollStyles}>
+                  {cursos.slice(0, 6).map((curso) => {
                     const urlDestino = curso.link_curso && curso.link_curso.trim() !== '' ? curso.link_curso : null;
                     return (
-                      <div key={curso.id} className="group bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col">
-                        <div className="relative aspect-[16/9] w-full overflow-hidden bg-gray-200">
+                      <div
+                        key={curso.id}
+                        className="w-[260px] sm:w-[280px] shrink-0 snap-start group bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col"
+                      >
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-200">
                           {curso.imagen_url ? (
                             <img
                               src={curso.imagen_url}
@@ -117,12 +126,12 @@ export default function Home() {
                             </div>
                           )}
                         </div>
-                        <div className="p-3 flex flex-col flex-1 justify-between">
+                        <div className="p-3.5 flex flex-col flex-1 justify-between">
                           <div>
-                            <h3 className="font-semibold text-buap-azul-oscuro line-clamp-2 text-xs leading-tight">
+                            <h3 className="font-semibold text-buap-azul-oscuro line-clamp-2 text-sm leading-tight">
                               {curso.titulo}
                             </h3>
-                            <p className="text-[11px] text-gray-500 mt-1">
+                            <p className="text-xs text-gray-500 mt-1">
                               {curso.duracion}
                             </p>
                           </div>
@@ -131,12 +140,12 @@ export default function Home() {
                               href={urlDestino}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-block mt-2 text-[11px] font-semibold text-buap-azul-claro hover:underline"
+                              className="inline-block mt-2.5 text-xs font-semibold text-buap-azul-claro hover:underline"
                             >
                               Ir al curso →
                             </a>
                           ) : (
-                            <span className="inline-block mt-2 text-[11px] font-semibold text-gray-400 cursor-not-allowed">
+                            <span className="inline-block mt-2.5 text-xs font-semibold text-gray-400 cursor-not-allowed">
                               Próximamente
                             </span>
                           )}
@@ -157,17 +166,17 @@ export default function Home() {
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                  {productos.slice(0, 3).map((producto) => {
+                <div className="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth" style={scrollStyles}>
+                  {productos.slice(0, 6).map((producto) => {
                     const etiquetas = producto.etiqueta ? producto.etiqueta.split(',').map((e) => e.trim()) : [];
                     const urlDestino = producto.url && producto.url.trim() !== '' ? producto.url : null;
 
                     return (
                       <div
                         key={producto.id}
-                        className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col border-t-4 border-t-buap-azul-oscuro"
+                        className="w-[260px] sm:w-[280px] shrink-0 snap-start bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col border-t-4 border-t-buap-azul-oscuro"
                       >
-                        <div className="relative h-44 sm:h-48 w-full bg-gray-100">
+                        <div className="relative aspect-[16/10] w-full bg-gray-100 overflow-hidden">
                           {producto.imagen_url ? (
                             <img
                               src={producto.imagen_url}
@@ -175,7 +184,7 @@ export default function Home() {
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm font-medium bg-gray-50">
+                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs font-medium bg-gray-50">
                               Sin logo
                             </div>
                           )}
@@ -188,13 +197,13 @@ export default function Home() {
                           )}
                         </div>
 
-                        <div className="p-5 flex flex-col flex-1">
-                          <h3 className="font-bold text-base sm:text-lg text-buap-azul-oscuro line-clamp-2 leading-tight mb-2">
+                        <div className="p-4 flex flex-col flex-1">
+                          <h3 className="font-bold text-base text-buap-azul-oscuro line-clamp-2 leading-tight mb-2">
                             {producto.nombre}
                           </h3>
 
                           {etiquetas.length > 0 && (
-                            <div className="flex flex-wrap gap-1 mb-3">
+                            <div className="flex flex-wrap gap-1 mb-2">
                               {etiquetas.map((et, i) => (
                                 <span
                                   key={i}
@@ -206,7 +215,7 @@ export default function Home() {
                             </div>
                           )}
 
-                          <p className="text-xs text-gray-600 mb-4 line-clamp-3 flex-1">
+                          <p className="text-xs text-gray-600 mb-3 line-clamp-2 flex-1">
                             {producto.descripcion}
                           </p>
 
@@ -230,6 +239,7 @@ export default function Home() {
                   })}
                 </div>
               </div>
+
             </div>
 
             <div className="lg:col-span-4">
